@@ -1,0 +1,19 @@
+{
+  "name": "H3LIUM OMR CHECKER \u2014 NEET Suite",
+  "short_name": "H3LIUM OMR",
+  "description": "Step-by-Step NEET 180-Question OMR Evaluator, OCR Reader & Subject Analytics",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

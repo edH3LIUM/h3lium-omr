@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>H3LIUM OMR CHECKER — Multi-Page NEET Suite</title>
+<meta name="theme-color" content="#070b14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="H3LIUM OMR">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070b14;
+    --card: #111827;
+    --card-border: #1f2937;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --accent: #06b6d4;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --purple: #8b5cf6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 92px; overflow-x: hidden; }
+
+  /* Animated Background */
+  .login-bg {
+    position: fixed; inset: 0; z-index: -1;
+    background: radial-gradient(circle at 20% 20%, rgba(59,130,246,0.16), transparent 45%),
+                radial-gradient(circle at 80% 80%, rgba(16,185,129,0.15), transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(6,182,212,0.10), transparent 55%), #070b14;
+  }
+  .orb {
+    position: fixed; border-radius: 50%; filter: blur(65px); opacity: 0.30; z-index: -1;
+    animation: floatOrb 12s ease-in-out infinite alternate;
+  }
+  .orb1 { width: 260px; height: 260px; background: #3b82f6; top: -40px; left: -40px; }
+  .orb2 { width: 280px; height: 280px; background: #10b981; bottom: -50px; right: -50px; animation-delay: 2s; }
+  .orb3 { width: 200px; height: 200px; background: #06b6d4; top: 45%; left: 60%; animation-delay: 4s; }
+  @keyframes floatOrb {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(35px, -30px) scale(1.12); }
+  }
+
+  /* Smooth Page Transitions */
+  .page {
+    display: none; opacity: 0; transform: translateY(14px) scale(0.99);
+    transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .page.active { display: block; opacity: 1; transform: translateY(0) scale(1); }
+  .page.entering { display: block; opacity: 0; transform: translateY(18px) scale(0.985); }
+
+  /* LOGIN PAGE */
+  .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+  .login-card {
+    width: 100%; max-width: 450px;
+    background: rgba(17, 24, 39, 0.82); backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; padding: 36px 28px;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.55); text-align: center;
+  }
+  .brand-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 999px;
+    background: rgba(16,185,129,0.14); color: #34d399;
+    border: 1px solid rgba(52,211,153,0.3); margin-bottom: 14px;
+  }
+  .login-title {
+    font-size: 2.2rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1.08;
+    background: linear-gradient(135deg, #60a5fa, #22d3ee, #34d399);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px;
+  }
+  .login-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+
+  .input-group { text-align: left; margin-bottom: 16px; }
+  .input-group label { display: block; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+  .input-group input {
+    width: 100%; background: #0b1220; color: #fff; border: 1.5px solid #334155;
+    border-radius: 12px; padding: 12px 14px; font-size: 0.95rem; outline: none; transition: 0.2s;
+  }
+  .input-group input:focus { border-color: #10b981; box-shadow: 0 0 0 4px rgba(16,185,129,0.16); }
+  .login-btn {
+    width: 100%; margin-top: 6px; padding: 13px 20px; border: none; border-radius: 12px; cursor: pointer;
+    font-size: 1rem; font-weight: 700; color: #fff;
+    background: linear-gradient(135deg, #059669, #0891b2);
+    box-shadow: 0 10px 25px rgba(16,185,129,0.3); transition: transform 0.15s ease;
+  }
+  .login-btn:hover { transform: translateY(-2px); }
+
+  /* STICKY TOP HEADER */
+  .header {
+    background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(12px);
+    padding: 13px 18px; border-bottom: 1px solid var(--card-border);
+    position: sticky; top: 0; z-index: 40;
+  }
+  .header-inner {
+    max-width: 1080px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .header h1 {
+    font-size: 1.2rem; font-weight: 900; letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #60a5fa, #34d399);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .header-sub { color: var(--muted); font-size: 0.74rem; }
+  .user-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 999px; padding: 5px 11px; font-size: 0.78rem; font-weight: 600;
+  }
+
+  /* BOTTOM NAVIGATION BAR */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+    background: rgba(11, 18, 32, 0.94); backdrop-filter: blur(16px);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: none; justify-content: center; gap: 10px; padding: 8px 16px;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.45);
+  }
+  .bottom-nav.show { display: flex; }
+  .bnav-btn {
+    flex: 1; max-width: 180px; background: transparent; border: none; color: var(--muted);
+    padding: 8px 12px; border-radius: 14px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 0.76rem; font-weight: 600; transition: all 0.2s ease;
+  }
+  .bnav-btn .ico { font-size: 1.25rem; line-height: 1; }
+  .bnav-btn.active {
+    color: #34d399; background: rgba(16, 185, 129, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.35);
+  }
+
+  /* CONTAINERS & CARDS */
+  .container { max-width: 1080px; margin: 0 auto; padding: 20px 16px; }
+  .card {
+    background: rgba(17, 24, 39, 0.92); border: 1px solid var(--card-border); border-radius: 18px;
+    padding: 22px; margin-bottom: 18px; box-shadow: 0 12px 28px rgba(0,0,0,0.32);
+  }
+  .card-title { font-size: 1.18rem; font-weight: 800; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .card-sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 16px; line-height: 1.45; }
+
+  /* HOME HERO */
+  .home-hero {
+    text-align: center; padding: 38px 22px;
+    background: linear-gradient(145deg, rgba(16,185,129,0.12), rgba(59,130,246,0.10));
+    border: 1px solid rgba(52,211,153,0.28); border-radius: 22px; margin-bottom: 20px;
+  }
+  .home-hero h2 { font-size: 1.75rem; font-weight: 900; margin-bottom: 8px; }
+  .home-hero p { color: var(--muted); font-size: 0.94rem; max-width: 520px; margin: 0 auto 22px; line-height: 1.5; }
+  .hero-cta {
+    padding: 15px 34px; border: none; border-radius: 14px; font-size: 1.05rem; font-weight: 800;
+    color: #fff; cursor: pointer;
+    background: linear-gradient(135deg, #10b981, #0891b2);
+    box-shadow: 0 12px 28px rgba(16,185,129,0.35); transition: transform 0.16s ease, box-shadow 0.2s ease;
+  }
+  .hero-cta:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(16,185,129,0.5); }
+
+  /* STEPPER */
+  .stepper {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    flex-wrap: wrap; margin-bottom: 18px;
+  }
+  .step-pill {
+    font-size: 0.72rem; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+    background: #0b1220; border: 1px solid #1f2937; color: var(--muted);
+  }
+  .step-pill.done { background: rgba(16,185,129,0.15); color: #34d399; border-color: rgba(16,185,129,0.4); }
+  .step-pill.curr { background: rgba(59,130,246,0.22); color: #93c5fd; border-color: rgba(59,130,246,0.6); }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    background: var(--primary); color: #fff; border: none; border-radius: 11px;
+    padding: 10px 18px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.16s ease;
+  }
+  .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-success { background: var(--success); }
+  .btn-success:hover { background: #059669; }
+  .btn-teal { background: #0d9488; }
+  .btn-outline { background: transparent; border: 1px solid #334155; color: var(--text); }
+  .btn-outline:hover { background: rgba(255,255,255,0.06); }
+  .btn-danger { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+  .btn-purple { background: #7c3aed; }
+  .btn-sm { padding: 6px 11px; font-size: 0.78rem; border-radius: 8px; }
+  .page-nav-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+
+  /* UPLOAD */
+  .upload-zone {
+    border: 2px dashed #475569; border-radius: 16px; padding: 34px 16px; text-align: center;
+    background: rgba(11,18,32,0.6); transition: 0.2s; cursor: pointer;
+  }
+  .upload-zone:hover, .upload-zone.dragover { border-color: var(--success); background: rgba(16,185,129,0.07); }
+  .upload-zone input { display: none; }
+  .preview-img { max-height: 240px; border-radius: 12px; margin-top: 14px; border: 1px solid var(--card-border); display: none; }
+
+  /* GRIDS */
+  .key-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px;
+    max-height: 400px; overflow-y: auto; padding-right: 4px; margin-top: 12px;
+  }
+  .key-item { background: #0b1220; border: 1px solid var(--card-border); border-radius: 8px; padding: 6px; text-align: center; }
+  .key-item label { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 600; margin-bottom: 3px; }
+  .key-item select {
+    width: 100%; background: #1e293b; color: #fff; border: 1px solid #475569;
+    border-radius: 6px; padding: 4px; font-size: 0.85rem; font-weight: 700; text-align: center;
+  }
+  .key-item.missing { border-color: var(--warning); background: rgba(245,158,11,0.1); }
+
+  .omr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  .omr-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #0b1220; border: 1px solid var(--card-border); border-radius: 10px; padding: 9px 12px;
+  }
+  .omr-qnum { font-size: 0.88rem; font-weight: 700; min-width: 38px; color: #e2e8f0; }
+  .bubbles { display: flex; gap: 7px; }
+  .bubble {
+    width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid #64748b;
+    display: flex; align-items: center; justify-content: center; font-size: 0.82rem;
+    font-weight: 700; cursor: pointer; transition: 0.12s; user-select: none; color: #cbd5e1;
+  }
+  .bubble:hover { border-color: #93c5fd; background: rgba(59,130,246,0.15); }
+  .bubble.selected {
+    background: var(--primary); border-color: #93c5fd; color: #fff;
+    box-shadow: 0 0 10px rgba(59,130,246,0.5);
+  }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .stat-card { background: #0b1220; border: 1px solid var(--card-border); border-radius: 13px; padding: 14px; text-align: center; }
+  .stat-val { font-size: 1.5rem; font-weight: 800; margin-top: 4px; }
+  .stat-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+
+  .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-bottom: 18px; }
+  .chart-card { background: #0b1220; border: 1px solid var(--card-border); border-radius: 14px; padding: 16px; }
+  .chart-card h3 { font-size: 0.94rem; font-weight: 700; margin-bottom: 12px; color: #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+  .chart-wrap { position: relative; height: 265px; width: 100%; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.86rem; }
+  th, td { padding: 10px 8px; text-align: center; border-bottom: 1px solid var(--card-border); }
+  th { background: #0b1220; color: var(--muted); font-weight: 600; font-size: 0.76rem; }
+  .table-wrap { overflow-x: auto; }
+  .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+  .pill-ok { background: rgba(16,185,129,0.18); color: #34d399; }
+  .pill-bad { background: rgba(239,68,68,0.18); color: #f87171; }
+  .pill-skip { background: rgba(148,163,184,0.18); color: #cbd5e1; }
+  .filter-bar { display: flex; gap: 7px; flex-wrap: wrap; margin: 12px 0; }
+  .tab {
+    padding: 7px 13px; border-radius: 9px; border: 1px solid var(--card-border);
+    background: #0b1220; color: var(--muted); font-weight: 600; font-size: 0.82rem; cursor: pointer;
+  }
+  .tab.active { color: #fff; border-color: var(--primary); background: rgba(59,130,246,0.22); }
+  .top-nav-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .status-banner {
+    font-size: 0.86rem; padding: 10px 14px; border-radius: 10px; margin-top: 10px;
+    background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3);
+  }
+  .progress-bg { width: 100%; height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #06b6d4, #3b82f6); transition: width 0.25s ease; }
+
+  /* MEDICAL ECG LOADING OVERLAY */
+  .med-loader-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(7, 11, 20, 0.95); backdrop-filter: blur(12px);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 24px; opacity: 0; transition: opacity 0.25s ease;
+  }
+  .med-loader-overlay.show { display: flex; opacity: 1; }
+  .ecg-box {
+    width: 280px; height: 92px; margin-bottom: 14px;
+    border: 1px solid rgba(16,185,129,0.3); border-radius: 16px;
+    background: rgba(6, 78, 59, 0.14);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 35px rgba(16,185,129,0.18); overflow: hidden;
+  }
+  .ecg-svg { width: 250px; height: 70px; }
+  .ecg-line {
+    fill: none; stroke: #34d399; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 420; stroke-dashoffset: 420;
+    animation: ecgPulse 1.45s linear infinite;
+    filter: drop-shadow(0 0 6px #10b981);
+  }
+  @keyframes ecgPulse {
+    0% { stroke-dashoffset: 420; opacity: 0.4; }
+    50% { opacity: 1; }
+    100% { stroke-dashoffset: 0; opacity: 0.5; }
+  }
+  .med-badge { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; color: #34d399; margin-bottom: 6px; }
+  .med-title { font-size: 1.25rem; font-weight: 800; margin-bottom: 5px; }
+  .med-sub { font-size: 0.88rem; color: var(--muted); max-width: 340px; margin-bottom: 16px; }
+  .med-bar-wrap { width: 100%; max-width: 300px; }
+
+  @media print {
+    body { background: #fff !important; color: #000 !important; padding: 0; }
+    .header, .bottom-nav, .no-print, .orb, .login-bg, .med-loader-overlay { display: none !important; }
+    .card, .stat-card, .chart-card { background: #fff !important; border: 1px solid #ccc !important; box-shadow: none !important; color: #000 !important; break-inside: avoid; }
+    th { background: #f1f5f9 !important; color: #000 !important; }
+    td, th { border-bottom: 1px solid #ddd !important; color: #000 !important; }
+    .stat-val { color: #000 !important; }
+    .table-wrap { max-height: none !important; overflow: visible !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="login-bg"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- MEDICAL ECG LOADING SCREEN -->
+<div class="med-loader-overlay" id="medLoader">
+  <div class="ecg-box">
+    <svg class="ecg-svg" viewBox="0 0 260 70">
+      <path class="ecg-line" d="M0,38 L45,38 L58,38 L66,18 L76,56 L86,8 L96,62 L106,38 L128,38 L142,26 L156,38 L205,38 L218,16 L228,54 L238,38 L260,38"/>
+    </svg>
+  </div>
+  <div class="med-badge">🩺 H3LIUM MEDICAL DIAGNOSTICS</div>
+  <div class="med-title" id="medLoaderTitle">Scanning...</div>
+  <div class="med-sub" id="medLoaderSub">Preparing your NEET diagnostic report...</div>
+  <div class="med-bar-wrap"><div class="progress-bg"><div class="progress-fill" id="medLoaderBar"></div></div></div>
+</div>
+
+<!-- ==================== LOGIN PAGE ==================== -->
+<div id="loginPage" class="page active">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="brand-pill">🩺 Ad-Free • NEET Aspirant Suite</div>
+      <div class="login-title">H3LIUM OMR CHECKER</div>
+      <p class="login-sub">Step-by-Step OMR Evaluation, OCR Reader &amp; Subject Analytics</p>
+      <form id="loginForm">
+        <div class="input-group">
+          <label for="loginName">Your Name / Candidate ID</label>
+          <input type="text" id="loginName" placeholder="e.g., Sudhanshu or PRMM001" required autocomplete="off">
+        </div>
+        <div class="input-group">
+          <label for="loginPin">Access PIN (Optional)</label>
+          <input type="password" id="loginPin" placeholder="Enter any PIN or leave blank">
+        </div>
+        <button type="submit" class="login-btn">Enter H3LIUM OMR CHECKER →</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TOP HEADER ==================== -->
+<div class="header" id="appHeader" style="display:none;">
+  <div class="header-inner">
+    <div>
+      <h1>H3LIUM OMR CHECKER</h1>
+      <div class="header-sub">NEET +4 / −1 / 0 Evaluator</div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span class="user-chip">👤 <span id="headerUserName">Student</span></span>
+      <button class="btn btn-danger btn-sm" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ==================== HOME PAGE (DEFAULT) ==================== -->
+  <div id="homePage" class="page">
+    <div class="home-hero">
+      <div class="brand-pill">🎯 Ready for your next test?</div>
+      <h2>Welcome back, <span id="homeGreetingName">Doctor</span>!</h2>
+      <p>Check your 180-question NEET OMR sheet step by step — upload your answer key, review OCR, fill Physics, Chemistry &amp; Biology, and get instant detailed analytics.</p>
+      <button class="hero-cta" id="startCheckOmrBtn">✅ Check My OMR</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-lbl">Checked Tests</div><div class="stat-val" id="homeTotalTests" style="color:#22d3ee;">0</div></div>
+      <div class="stat-card"><div class="stat-lbl">Latest Score</div><div class="stat-val" id="homeLatestScore" style="color:#34d399;">—</div></div>
+      <div class="stat-card"><div class="stat-lbl">Average Score</div><div class="stat-val" id="homeAvgScore" style="color:#60a5fa;">—</div></div>
+      <div class="stat-card"><div class="stat-lbl">Best Score</div><div class="stat-val" id="homeBestScore" style="color:#fbbf24;">—</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">How It Works</div>
+      <div class="card-sub" style="margin-bottom:0;">
+        1. Enter Test Name &amp; Date → 2. Upload Answer Key → 3. Verify OCR Key → 4. Fill Physics (1–45) → 5. Fill Chemistry (46–90) → 6. Fill Biology (91–180) → 7. Instant Result &amp; Auto-Save!
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STEP 1: TEST INFO PAGE ==================== -->
+  <div id="testInfoPage" class="page">
+    <div class="stepper">
+      <span class="step-pill curr">1. Test Info</span>
+      <span class="step-pill">2. Upload Key</span>
+      <span class="step-pill">3. OCR Review</span>
+      <span class="step-pill">4. Physics</span>
+      <span class="step-pill">5. Chemistry</span>
+      <span class="step-pill">6. Biology</span>
+      <span class="step-pill">7. Result</span>
+    </div>
+    <div class="card" style="max-width:560px; margin:0 auto;">
+      <div class="card-title">📝 Step 1: Test Details</div>
+      <div class="card-sub">Enter the test name and date so your result is saved properly in your Analysis &amp; Graphs.</div>
+      <form id="testInfoForm">
+        <div class="input-group">
+          <label for="testNameInput">Test Name</label>
+          <input type="text" id="testNameInput" placeholder="e.g., VIVAAN ASCEND 6.0 - Code A" required autocomplete="off">
+        </div>
+        <div class="input-group">
+          <label for="testDateInput">Test Date</label>
+          <input type="date" id="testDateInput" required>
+        </div>
+        <div class="page-nav-footer">
+          <button type="button" class="btn btn-outline" onclick="goHome()">← Cancel</button>
+          <button type="submit" class="btn btn-success">Next: Upload Answer Key →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== STEP 2: UPLOAD ANSWER KEY PAGE ==================== -->
+  <div id="uploadKeyPage" class="page">
+    <div class="stepper">
+      <span class="step-pill done">1. Test Info</span>
+      <span class="step-pill curr">2. Upload Key</span>
+      <span class="step-pill">3. OCR Review</span>
+      <span class="step-pill">4. Physics</span>
+      <span class="step-pill">5. Chemistry</span>
+      <span class="step-pill">6. Biology</span>
+      <span class="step-pill">7. Result</span>
+    </div>
+    <div class="card" style="max-width:680px; margin:0 auto;">
+      <div class="card-title">📄 Step 2: Upload Answer Key Image</div>
+      <div class="card-sub">Active Test: <strong id="step2TestLabel" style="color:#34d399;">—</strong>. Upload your answer key photo to extract Q1–Q180 via OCR.</div>
+      <div class="upload-zone" id="dropZone">
+        <input type="file" id="keyImageInput" accept="image/*">
+        <div style="font-size:2.4rem; margin-bottom:8px;">📸</div>
+        <div style="font-weight:700;">Click or drag &amp; drop Answer Key Image</div>
+        <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;">Supports JPG, PNG, WEBP</div>
+        <img id="keyPreview" class="preview-img" alt="Answer Key Preview">
+      </div>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px;">
+        <button class="btn btn-outline" id="loadSampleBtn">⚡ Use Sample (VIVAAN Code A)</button>
+        <button class="btn btn-success" id="uploadAndScanBtn" disabled>🔍 Upload &amp; Read OCR →</button>
+      </div>
+      <div class="page-nav-footer">
+        <button class="btn btn-outline" onclick="showPage('testInfoPage')">← Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STEP 3: OCR REVIEW PAGE ==================== -->
+  <div id="ocrReviewPage" class="page">
+    <div class="stepper">
+      <span class="step-pill done">1. Test Info</span>
+      <span class="step-pill done">2. Upload Key</span>
+      <span class="step-pill curr">3. OCR Review</span>
+      <span class="step-pill">4. Physics</span>
+      <span class="step-pill">5. Chemistry</span>
+      <span class="step-pill">6. Biology</span>
+      <span class="step-pill">7. Result</span>
+    </div>
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div class="card-title" style="margin:0;">🔍 Step 3: Verify OCR Answer Key (<span id="keyFilledCount">0</span>/180)</div>
+        <button class="btn btn-danger btn-sm" id="clearKeyBtn">Clear All</button>
+      </div>
+      <div class="status-banner" id="ocrStatus">Review any yellow boxes and correct if needed, then click Next to fill Physics OMR.</div>
+      <div class="key-grid" id="keyGrid"></div>
+      <div class="page-nav-footer">
+        <button class="btn btn-outline" onclick="showPage('uploadKeyPage')">← Re-upload Key</button>
+        <button class="btn btn-success" onclick="openSubjectOmr('physicsPage')">Next: Fill Physics (1–45) →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STEP 4: PHYSICS OMR PAGE ==================== -->
+  <div id="physicsPage" class="page">
+    <div class="stepper">
+      <span class="step-pill done">1. Test Info</span>
+      <span class="step-pill done">2. Upload Key</span>
+      <span class="step-pill done">3. OCR Review</span>
+      <span class="step-pill curr">4. Physics</span>
+      <span class="step-pill">5. Chemistry</span>
+      <span class="step-pill">6. Biology</span>
+      <span class="step-pill">7. Result</span>
+    </div>
+    <div class="card">
+      <div class="card-title">⚡ Step 4: Physics OMR (Q1 – Q45)</div>
+      <div class="card-sub">Filled in Physics: <strong id="phyFilledCount">0</strong> / 45 • Click a bubble to mark, click again to skip.</div>
+      <div class="omr-grid" id="phyOmrGrid"></div>
+      <div class="page-nav-footer">
+        <button class="btn btn-outline" onclick="showPage('ocrReviewPage')">← Back to Key</button>
+        <button class="btn btn-success" onclick="openSubjectOmr('chemistryPage')">Next: Chemistry (46–90) →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STEP 5: CHEMISTRY OMR PAGE ==================== -->
+  <div id="chemistryPage" class="page">
+    <div class="stepper">
+      <span class="step-pill done">1. Test Info</span>
+      <span class="step-pill done">2. Upload Key</span>
+      <span class="step-pill done">3. OCR Review</span>
+      <span class="step-pill done">4. Physics</span>
+      <span class="step-pill curr">5. Chemistry</span>
+      <span class="step-pill">6. Biology</span>
+      <span class="step-pill">7. Result</span>
+    </div>
+    <div class="card">
+      <div class="card-title">🧪 Step 5: Chemistry OMR (Q46 – Q90)</div>
+      <div class="card-sub">Filled in Chemistry: <strong id="chemFilledCount">0</strong> / 45 • Click a bubble to mark, click again to skip.</div>
+      <div class="omr-grid" id="chemOmrGrid"></div>
+      <div class="page-nav-footer">
+        <button class="btn btn-outline" onclick="openSubjectOmr('physicsPage')">← Back to Physics</button>
+        <button class="btn btn-success" onclick="openSubjectOmr('biologyPage')">Next: Biology (91–180) →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STEP 6: BIOLOGY OMR PAGE ==================== -->
+  <div id="biologyPage" class="page">
+    <div class="stepper">
+      <span class="step-pill done">1. Test Info</span>
+      <span class="step-pill done">2. Upload Key</span>
+      <span class="step-pill done">3. OCR Review</span>
+      <span class="step-pill done">4. Physics</span>
+      <span class="step-pill done">5. Chemistry</span>
+      <span class="step-pill curr">6. Biology</span>
+      <span class="step-pill">7. Result</span>
+    </div>
+    <div class="card">
+      <div class="card-title">🧬 Step 6: Biology OMR (Q91 – Q180)</div>
+      <div class="card-sub">Filled in Biology: <strong id="bioFilledCount">0</strong> / 90 • Total OMR Filled: <strong id="totalOmrFilledCount">0</strong> / 180</div>
+      <div class="omr-grid" id="bioOmrGrid"></div>
+      <div class="page-nav-footer">
+        <button class="btn btn-outline" onclick="openSubjectOmr('chemistryPage')">← Back to Chemistry</button>
+        <button class="btn btn-success" id="submitFinalOmrBtn" style="font-size:1.02rem; padding:12px 28px;">✅ Submit &amp; Get Result →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STEP 7: SINGLE TEST RESULT PAGE ==================== -->
+  <div id="resultsPage" class="page">
+    <div class="top-nav-bar no-print">
+      <button class="btn btn-outline" onclick="goHome()">🏠 Go to Home</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-purple btn-sm" id="downloadCsvBtn">📥 CSV</button>
+        <button class="btn btn-success btn-sm" id="downloadHtmlBtn">📄 HTML</button>
+        <button class="btn btn-sm" onclick="window.print()">🖨️ PDF</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" id="resultReportTitle">📊 Test Score &amp; Analysis</div>
+      <div class="card-sub" id="resultReportMeta">Auto-saved to your Analysis &amp; Graphs database.</div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-lbl">Total Score</div><div class="stat-val" id="resScore" style="color:#60a5fa;">0 / 720</div></div>
+        <div class="stat-card"><div class="stat-lbl">Correct (+4)</div><div class="stat-val" id="resCorrect" style="color:#34d399;">0</div></div>
+        <div class="stat-card"><div class="stat-lbl">Incorrect (−1)</div><div class="stat-val" id="resIncorrect" style="color:#f87171;">0</div></div>
+        <div class="stat-card"><div class="stat-lbl">Skipped (0)</div><div class="stat-val" id="resSkipped" style="color:#cbd5e1;">0</div></div>
+        <div class="stat-card"><div class="stat-lbl">Accuracy</div><div class="stat-val" id="resAccuracy" style="color:#fbbf24;">0%</div></div>
+        <div class="stat-card"><div class="stat-lbl">Attempted</div><div class="stat-val" id="resAttempted" style="color:#c084fc;">0</div></div>
+      </div>
+      <div style="font-weight:700; margin-bottom:8px;">Subject-Wise Breakdown</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Subject</th><th>Range</th><th>Correct</th><th>Incorrect</th><th>Skipped</th><th>Accuracy</th><th>Marks</th></tr></thead>
+          <tbody id="subjectTableBody"></tbody>
+        </table>
+      </div>
+      <div style="font-weight:700; margin-top:20px; margin-bottom:6px;">Question-Wise Analysis (1–180)</div>
+      <div class="filter-bar no-print">
+        <button class="tab active" data-filter="all">All</button>
+        <button class="tab" data-filter="correct">Correct</button>
+        <button class="tab" data-filter="incorrect">Incorrect</button>
+        <button class="tab" data-filter="skipped">Skipped</button>
+        <button class="tab" data-filter="phy">Physics</button>
+        <button class="tab" data-filter="chem">Chemistry</button>
+        <button class="tab" data-filter="bio">Biology</button>
+      </div>
+      <div class="table-wrap" style="max-height:420px; overflow-y:auto;">
+        <table>
+          <thead><tr><th>Q. No.</th><th>Subject</th><th>Your Answer</th><th>Correct Key</th><th>Status</th><th>Marks</th></tr></thead>
+          <tbody id="qWiseBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM TAB 2: ANALYSIS (ALL CHECKED TESTS) ==================== -->
+  <div id="analysisPage" class="page">
+    <div class="top-nav-bar no-print">
+      <div class="card-title" style="margin:0;">📋 All Checked Tests Report</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="goHome()">🏠 Go to Home</button>
+        <button class="btn btn-purple btn-sm" id="downloadAnalyticsCsvBtn">📥 Export CSV</button>
+        <button class="btn btn-danger btn-sm" id="clearDbBtn">Clear All</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-sub">Every test you submit is automatically saved here. Click <strong>View</strong> to open its detailed 180-question report.</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Test Name</th><th>Date</th><th>Phy</th><th>Chem</th><th>Bio</th><th>Total</th><th>Acc</th><th>Action</th></tr></thead>
+          <tbody id="analysisTableBody"></tbody>
+        </table>
+      </div>
+      <div id="emptyAnalysisMsg" style="text-align:center; padding:34px 12px; color:var(--muted); display:none;">
+        No tests checked yet. Go to <strong>Home</strong> and tap <strong>Check My OMR</strong>!
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BOTTOM TAB 3: GRAPHS PAGE ==================== -->
+  <div id="graphsPage" class="page">
+    <div class="top-nav-bar no-print">
+      <div class="card-title" style="margin:0;">📈 Performance Graphs &amp; Insights</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="goHome()">🏠 Go to Home</button>
+        <button class="btn btn-teal btn-sm" id="downloadGraphsHtmlBtn">📄 Download Full HTML</button>
+        <button class="btn btn-sm" onclick="window.print()">🖨️ Print / PDF</button>
+      </div>
+    </div>
+
+    <div id="graphsEmpty" class="card" style="text-align:center; padding:40px 20px; display:none;">
+      <div style="font-size:2.4rem; margin-bottom:8px;">📊</div>
+      <div style="font-weight:700; margin-bottom:6px;">No test data yet!</div>
+      <div style="color:var(--muted); margin-bottom:16px;">Check at least one OMR sheet to unlock your subject-wise graphs.</div>
+      <button class="btn btn-success" onclick="goHome()">Go to Home →</button>
+    </div>
+
+    <div id="graphsContent">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-lbl">Tests</div><div class="stat-val" id="grTests" style="color:#22d3ee;">0</div></div>
+        <div class="stat-card"><div class="stat-lbl">Avg Score</div><div class="stat-val" id="grAvg" style="color:#60a5fa;">0</div></div>
+        <div class="stat-card"><div class="stat-lbl">Best</div><div class="stat-val" id="grBest" style="color:#34d399;">0</div></div>
+        <div class="stat-card"><div class="stat-lbl">Avg Acc</div><div class="stat-val" id="grAcc" style="color:#fbbf24;">0%</div></div>
+        <div class="stat-card"><div class="stat-lbl">Strongest</div><div class="stat-val" id="grStrong" style="color:#34d399; font-size:1.15rem;">—</div></div>
+        <div class="stat-card"><div class="stat-lbl">Weakest</div><div class="stat-val" id="grWeak" style="color:#f87171; font-size:1.15rem;">—</div></div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>Total Score Trend (/720) <button class="btn btn-outline btn-sm no-print" onclick="downloadChartPng('scoreTrendChart', 'NEET_Score_Trend')">PNG</button></h3>
+          <div class="chart-wrap"><canvas id="scoreTrendChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Subject-Wise Trend <button class="btn btn-outline btn-sm no-print" onclick="downloadChartPng('subjectTrendChart', 'NEET_Subject_Trend')">PNG</button></h3>
+          <div class="chart-wrap"><canvas id="subjectTrendChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Average Subject Marks <button class="btn btn-outline btn-sm no-print" onclick="downloadChartPng('subjectAvgBarChart', 'NEET_Subject_Avg')">PNG</button></h3>
+          <div class="chart-wrap"><canvas id="subjectAvgBarChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Overall C / I / S Breakdown <button class="btn btn-outline btn-sm no-print" onclick="downloadChartPng('accuracyDoughnutChart', 'NEET_Breakdown')">PNG</button></h3>
+          <div class="chart-wrap"><canvas id="accuracyDoughnutChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== FIXED BOTTOM NAVIGATION (3 TABS) ==================== -->
+<div class="bottom-nav" id="bottomNav">
+  <button class="bnav-btn active" id="bnavHome" onclick="goHome()">
+    <span class="ico">🏠</span><span>Home</span>
+  </button>
+  <button class="bnav-btn" id="bnavAnalysis" onclick="openAnalysisTab()">
+    <span class="ico">📋</span><span>Analysis</span>
+  </button>
+  <button class="bnav-btn" id="bnavGraphs" onclick="openGraphsTab()">
+    <span class="ico">📈</span><span>Graph</span>
+  </button>
+</div>
+
+<script>
+const DB_STORAGE_KEY = 'h3lium_omr_results_db_v2';
+const USER_STORAGE_KEY = 'h3lium_omr_user_v2';
+
+const VIVAAN_SAMPLE_KEY = {
+  1:2,2:4,3:2,4:2,5:4,6:4,7:2,8:4,9:4,10:1,11:4,12:4,13:1,14:3,15:2,16:1,
+  17:2,18:2,19:1,20:2,21:1,22:4,23:4,24:2,25:3,26:4,27:2,28:4,29:4,30:1,31:3,32:2,
+  33:3,34:1,35:3,36:4,37:2,38:4,39:2,40:1,41:2,42:4,43:2,44:1,45:4,46:1,47:2,48:3,
+  49:4,50:1,51:4,52:2,53:4,54:4,55:3,56:1,57:1,58:3,59:4,60:1,61:2,62:4,63:2,64:2,
+  65:1,66:2,67:1,68:2,69:1,70:1,71:4,72:2,73:1,74:3,75:2,76:1,77:2,78:1,79:3,80:3,
+  81:1,82:4,83:2,84:2,85:4,86:3,87:3,88:1,89:4,90:2,91:3,92:1,93:2,94:3,95:2,96:3,
+  97:4,98:2,99:3,100:3,101:1,102:4,103:4,104:1,105:1,106:1,107:4,108:2,109:4,110:3,111:1,112:3,
+  113:2,114:3,115:1,116:1,117:1,118:4,119:4,120:4,121:1,122:4,123:3,124:2,125:2,126:2,127:4,128:3,
+  129:3,130:2,131:3,132:3,133:4,134:4,135:1,136:4,137:1,138:4,139:4,140:4,141:2,142:3,143:3,144:3,
+  145:2,146:3,147:4,148:3,149:4,150:4,151:3,152:2,153:2,154:3,155:2,156:3,157:1,158:3,159:1,160:3,
+  161:2,162:3,163:2,164:4,165:3,166:3,167:4,168:2,169:3,170:1,171:2,172:4,173:4,174:3,175:1,176:4,
+  177:3,178:4,179:4,180:4
+};
+
+let answerKey = {}, userOmr = {}, activeTestName = '', activeTestDate = '';
+let uploadedFile = null, currentUser = null, currentRecord = null, currentFilter = 'all';
+let chartInstances = {};
+
+const getSubject = (q) => q <= 45 ? 'Physics' : (q <= 90 ? 'Chemistry' : 'Biology');
+const getSubCode = (q) => q <= 45 ? 'phy' : (q <= 90 ? 'chem' : 'bio');
+const subMarks = (st) => (st.c * 4) - st.i;
+
+function loadDb() { try { return JSON.parse(localStorage.getItem(DB_STORAGE_KEY) || '[]'); } catch { return []; } }
+function saveDb(records) { localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(records)); }
+
+function setBottomNavActive(tabId) {
+  document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+  if (tabId) document.getElementById(tabId).classList.add('active');
+}
+
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active', 'entering'));
+  const target = document.getElementById(pageId);
+  target.classList.add('entering');
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    target.classList.remove('entering');
+    target.classList.add('active');
+  }));
+  const isHome = pageId === 'homePage';
+  document.getElementById('appHeader').style.display = isHome ? 'block' : 'none';
+  document.getElementById('bottomNav').classList.toggle('show', pageId !== 'loginPage');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function runWithMedLoader(title, sub, ms, cb) {
+  const ov = document.getElementById('medLoader'), bar = document.getElementById('medLoaderBar');
+  document.getElementById('medLoaderTitle').textContent = title;
+  document.getElementById('medLoaderSub').textContent = sub;
+  bar.style.width = '12%'; ov.classList.add('show');
+  setTimeout(() => bar.style.width = '58%', ms * 0.35);
+  setTimeout(() => bar.style.width = '92%', ms * 0.72);
+  setTimeout(() => { bar.style.width = '100%'; if (cb) cb(); setTimeout(() => ov.classList.remove('show'), 180); }, ms);
+}
+
+// NAVIGATION HELPERS
+function goHome() {
+  refreshHomeStats();
+  setBottomNavActive('bnavHome');
+  showPage('homePage');
+}
+function openAnalysisTab() {
+  setBottomNavActive('bnavAnalysis');
+  runWithMedLoader('Loading Analysis...', 'Fetching all checked tests...', 450, () => {
+    renderAnalysisTable();
+    showPage('analysisPage');
+  });
+}
+function openGraphsTab() {
+  setBottomNavActive('bnavGraphs');
+  runWithMedLoader('Generating Graphs...', 'Plotting score trends & subject diagnostics...', 550, () => {
+    showPage('graphsPage');
+    renderGraphsDashboard();
+  });
+}
+function openSubjectOmr(pageId) {
+  renderSubjectOmr('phyOmrGrid', 1, 45);
+  renderSubjectOmr('chemOmrGrid', 46, 90);
+  renderSubjectOmr('bioOmrGrid', 91, 180);
+  updateOmrCounts();
+  showPage(pageId);
+}
+
+// LOGIN & LOGOUT
+document.getElementById('loginForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = document.getElementById('loginName').value.trim();
+  if (!name) return;
+  currentUser = name;
+  localStorage.setItem(USER_STORAGE_KEY, name);
+  document.getElementById('headerUserName').textContent = name;
+  document.getElementById('homeGreetingName').textContent = name;
+  runWithMedLoader(`Welcome, ${name}!`, 'Initializing H3LIUM NEET diagnostic suite...', 750, goHome);
+});
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  localStorage.removeItem(USER_STORAGE_KEY);
+  currentUser = null;
+  document.getElementById('loginName').value = '';
+  document.getElementById('loginPin').value = '';
+  showPage('loginPage');
+});
+
+function refreshHomeStats() {
+  const db = loadDb();
+  document.getElementById('homeTotalTests').textContent = db.length;
+  if (db.length) {
+    const scores = db.map(r => r.totalScore);
+    document.getElementById('homeLatestScore').textContent = `${db[0].totalScore}/720`;
+    document.getElementById('homeAvgScore').textContent = (scores.reduce((a,b)=>a+b,0)/db.length).toFixed(1);
+    document.getElementById('homeBestScore').textContent = `${Math.max(...scores)}/720`;
+  } else {
+    document.getElementById('homeLatestScore').textContent = '—';
+    document.getElementById('homeAvgScore').textContent = '—';
+    document.getElementById('homeBestScore').textContent = '—';
+  }
+}
+
+// START CHECK OMR FLOW
+document.getElementById('startCheckOmrBtn').addEventListener('click', () => {
+  answerKey = {}; userOmr = {}; uploadedFile = null;
+  document.getElementById('testNameInput').value = '';
+  document.getElementById('testDateInput').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('keyPreview').style.display = 'none';
+  document.getElementById('uploadAndScanBtn').disabled = true;
+  setBottomNavActive('bnavHome');
+  showPage('testInfoPage');
+});
+
+// STEP 1 -> STEP 2
+document.getElementById('testInfoForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  activeTestName = document.getElementById('testNameInput').value.trim();
+  activeTestDate = document.getElementById('testDateInput').value;
+  if (!activeTestName || !activeTestDate) return;
+  document.getElementById('step2TestLabel').textContent = `${activeTestName} (${activeTestDate})`;
+  showPage('uploadKeyPage');
+});
+
+// STEP 2: UPLOAD & OCR -> STEP 3
+const dropZone = document.getElementById('dropZone');
+const keyInput = document.getElementById('keyImageInput');
+const keyPreview = document.getElementById('keyPreview');
+const uploadAndScanBtn = document.getElementById('uploadAndScanBtn');
+
+dropZone.addEventListener('click', () => keyInput.click());
+dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+keyInput.addEventListener('change', (e) => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+
+function handleFile(file) {
+  uploadedFile = file;
+  const reader = new FileReader();
+  reader.onload = (ev) => { keyPreview.src = ev.target.result; keyPreview.style.display = 'inline-block'; uploadAndScanBtn.disabled = false; };
+  reader.readAsDataURL(file);
+}
+
+function preprocessImage(imgEl) {
+  const c = document.createElement('canvas');
+  const s = Math.min(2, 2200 / Math.max(imgEl.naturalWidth, 1));
+  c.width = imgEl.naturalWidth * s; c.height = imgEl.naturalHeight * s;
+  const ctx = c.getContext('2d'); ctx.drawImage(imgEl, 0, 0, c.width, c.height);
+  const d = ctx.getImageData(0, 0, c.width, c.height).data;
+  for (let i = 0; i < d.length; i += 4) {
+    const g = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
+    const v = g > 145 ? 255 : (g < 105 ? 0 : (g - 105) * 6.3);
+    d[i] = d[i+1] = d[i+2] = Math.min(255, Math.max(0, v));
+  }
+  ctx.putImageData(new ImageData(d, c.width, c.height), 0, 0);
+  return c;
+}
+
+function parseAnswerKeyText(text) {
+  const cleaned = text.replace(/[\[\]{}]/g, m => (m === '[' || m === '{') ? '(' : ')').replace(/\|/g, '1').replace(/[Oo]/g, '0');
+  const parsed = {}, regex = /\b(\d{1,3})\s*[.\-:]*\s*\(?\s*([1-4])\s*\)?/g; let m;
+  while ((m = regex.exec(cleaned)) !== null) {
+    const q = parseInt(m[1], 10), a = parseInt(m[2], 10);
+    if (q >= 1 && q <= 180 && a >= 1 && a <= 4 && !parsed[q]) parsed[q] = a;
+  }
+  return parsed;
+}
+
+uploadAndScanBtn.addEventListener('click', async () => {
+  if (!uploadedFile) return;
+  const ov = document.getElementById('medLoader'), bar = document.getElementById('medLoaderBar');
+  document.getElementById('medLoaderTitle').textContent = 'Reading Answer Key (OCR)';
+  document.getElementById('medLoaderSub').textContent = 'Scanning Q1–Q180 with smart contrast enhancement...';
+  bar.style.width = '10%'; ov.classList.add('show');
+  try {
+    const proc = preprocessImage(keyPreview);
+    const res = await Tesseract.recognize(proc, 'eng', {
+      logger: m => {
+        if (m.status === 'recognizing text') {
+          const p = Math.round(m.progress * 100);
+          bar.style.width = Math.max(15, p) + '%';
+          document.getElementById('medLoaderSub').textContent = `Scanning Answer Key... ${p}%`;
+        }
+      }
+    });
+    answerKey = parseAnswerKeyText(res.data.text);
+    renderKeyGrid();
+    document.getElementById('ocrStatus').innerHTML = `OCR complete! Read <strong>${Object.keys(answerKey).length}/180</strong> answers. Review yellow boxes before clicking Next.`;
+  } catch (err) {
+    document.getElementById('ocrStatus').innerHTML = `OCR error: ${err.message}. You can manually fill below.`;
+  } finally {
+    ov.classList.remove('show');
+    showPage('ocrReviewPage');
+  }
+});
+
+document.getElementById('loadSampleBtn').addEventListener('click', () => {
+  answerKey = { ...VIVAAN_SAMPLE_KEY };
+  renderKeyGrid();
+  document.getElementById('ocrStatus').innerHTML = `Loaded <strong>180/180</strong> answers from <strong>VIVAAN (ASCEND 6.0) - CODE A</strong>.`;
+  runWithMedLoader('Loading Answer Key...', 'Populating Q1–Q180 from sample key...', 500, () => showPage('ocrReviewPage'));
+});
+
+document.getElementById('clearKeyBtn').addEventListener('click', () => { answerKey = {}; renderKeyGrid(); });
+
+function renderKeyGrid() {
+  const grid = document.getElementById('keyGrid'); grid.innerHTML = ''; let count = 0;
+  for (let i = 1; i <= 180; i++) {
+    const v = answerKey[i] || ''; if (v) count++;
+    const div = document.createElement('div');
+    div.className = 'key-item' + (v ? '' : ' missing');
+    div.innerHTML = `<label>Q${i}</label><select><option value="">-</option>
+      <option value="1" ${v==1?'selected':''}>(1)</option><option value="2" ${v==2?'selected':''}>(2)</option>
+      <option value="3" ${v==3?'selected':''}>(3)</option><option value="4" ${v==4?'selected':''}>(4)</option></select>`;
+    div.querySelector('select').addEventListener('change', (e) => {
+      const nv = e.target.value ? Number(e.target.value) : null;
+      if (nv) answerKey[i] = nv; else delete answerKey[i];
+      div.className = 'key-item' + (nv ? '' : ' missing');
+      let c = 0; for (let j = 1; j <= 180; j++) if (answerKey[j]) c++;
+      document.getElementById('keyFilledCount').textContent = c;
+    });
+    grid.appendChild(div);
+  }
+  document.getElementById('keyFilledCount').textContent = count;
+}
+
+// SUBJECT-WISE OMR GRIDS
+function renderSubjectOmr(gridId, start, end) {
+  const grid = document.getElementById(gridId); grid.innerHTML = '';
+  for (let i = start; i <= end; i++) {
+    const row = document.createElement('div'); row.className = 'omr-row';
+    const sel = userOmr[i] || 0;
+    let bHtml = '';
+    for (let opt = 1; opt <= 4; opt++) bHtml += `<div class="bubble ${sel===opt?'selected':''}" data-q="${i}" data-opt="${opt}">${opt}</div>`;
+    row.innerHTML = `<div class="omr-qnum">Q${i}</div><div class="bubbles">${bHtml}</div>`;
+    row.querySelectorAll('.bubble').forEach(b => {
+      b.addEventListener('click', () => {
+        const q = Number(b.dataset.q), opt = Number(b.dataset.opt);
+        if (userOmr[q] === opt) delete userOmr[q]; else userOmr[q] = opt;
+        renderSubjectOmr(gridId, start, end);
+        updateOmrCounts();
+      });
+    });
+    grid.appendChild(row);
+  }
+}
+
+function updateOmrCounts() {
+  let phy = 0, chem = 0, bio = 0;
+  Object.keys(userOmr).forEach(k => {
+    const q = Number(k);
+    if (q <= 45) phy++; else if (q <= 90) chem++; else bio++;
+  });
+  document.getElementById('phyFilledCount').textContent = phy;
+  document.getElementById('chemFilledCount').textContent = chem;
+  document.getElementById('bioFilledCount').textContent = bio;
+  document.getElementById('totalOmrFilledCount').textContent = phy + chem + bio;
+}
+
+// STEP 6 -> SUBMIT -> AUTO-SAVE -> STEP 7 RESULT
+document.getElementById('submitFinalOmrBtn').addEventListener('click', () => {
+  runWithMedLoader(`Evaluating "${activeTestName}"`, 'Analyzing Physics, Chemistry & Biology pulses...', 1200, () => {
+    const rec = buildRecord();
+    const db = loadDb(); db.unshift(rec); saveDb(db);
+    displayRecord(rec);
+    showPage('resultsPage');
+  });
+});
+
+function buildRecord() {
+  let correct = 0, incorrect = 0, skipped = 0;
+  const subStats = { Physics: { range: '1–45', c: 0, i: 0, s: 0 }, Chemistry: { range: '46–90', c: 0, i: 0, s: 0 }, Biology: { range: '91–180', c: 0, i: 0, s: 0 } };
+  const details = [];
+  for (let q = 1; q <= 180; q++) {
+    const sub = getSubject(q), key = answerKey[q] || null, ans = userOmr[q] || null;
+    let status = 'skipped', marks = 0;
+    if (!ans) { skipped++; subStats[sub].s++; }
+    else if (key && ans === key) { correct++; subStats[sub].c++; status = 'correct'; marks = 4; }
+    else { incorrect++; subStats[sub].i++; status = 'incorrect'; marks = -1; }
+    details.push({ q, sub, code: getSubCode(q), ans, key, status, marks });
+  }
+  const attempted = correct + incorrect, totalScore = (correct * 4) - incorrect;
+  const accuracy = attempted > 0 ? ((correct / attempted) * 100).toFixed(2) + '%' : '0%';
+  return {
+    id: Date.now().toString(), testName: activeTestName || 'NEET Test',
+    user: currentUser || 'Student', date: activeTestDate || new Date().toISOString().slice(0,10),
+    totalScore, correct, incorrect, skipped, attempted, accuracy, subStats, details
+  };
+}
+
+function displayRecord(rec) {
+  currentRecord = rec;
+  document.getElementById('resultReportTitle').textContent = `📊 ${rec.testName}`;
+  document.getElementById('resultReportMeta').textContent = `Candidate: ${rec.user} • Date: ${rec.date} • Auto-saved to Analysis`;
+  document.getElementById('resScore').textContent = `${rec.totalScore} / 720`;
+  document.getElementById('resCorrect').textContent = rec.correct;
+  document.getElementById('resIncorrect').textContent = rec.incorrect;
+  document.getElementById('resSkipped').textContent = rec.skipped;
+  document.getElementById('resAccuracy').textContent = rec.accuracy;
+  document.getElementById('resAttempted').textContent = rec.attempted;
+  const tbody = document.getElementById('subjectTableBody'); tbody.innerHTML = '';
+  Object.entries(rec.subStats).forEach(([name, st]) => {
+    const att = st.c + st.i, acc = att > 0 ? ((st.c/att)*100).toFixed(1)+'%' : '0%';
+    tbody.innerHTML += `<tr><td style="font-weight:700;">${name}</td><td>${st.range}</td><td style="color:#34d399;font-weight:700;">${st.c}</td><td style="color:#f87171;font-weight:700;">${st.i}</td><td>${st.s}</td><td>${acc}</td><td style="font-weight:800;color:#60a5fa;">${subMarks(st)}</td></tr>`;
+  });
+  currentFilter = 'all';
+  document.querySelectorAll('.filter-bar .tab').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+  renderQWiseTable();
+}
+
+function renderQWiseTable() {
+  if (!currentRecord) return;
+  const body = document.getElementById('qWiseBody'); body.innerHTML = '';
+  currentRecord.details.filter(r => {
+    if (currentFilter === 'all') return true;
+    if (['correct','incorrect','skipped'].includes(currentFilter)) return r.status === currentFilter;
+    return r.code === currentFilter;
+  }).forEach(r => {
+    const pc = r.status === 'correct' ? 'pill-ok' : (r.status === 'incorrect' ? 'pill-bad' : 'pill-skip');
+    body.innerHTML += `<tr><td style="font-weight:700;">Q${r.q}</td><td>${r.sub}</td><td>${r.ans?'('+r.ans+')':'—'}</td><td>${r.key?'('+r.key+')':'—'}</td><td><span class="pill ${pc}">${r.status.toUpperCase()}</span></td><td style="font-weight:700;">${r.marks>0?'+4':r.marks}</td></tr>`;
+  });
+}
+document.querySelectorAll('.filter-bar .tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-bar .tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active'); currentFilter = btn.dataset.filter; renderQWiseTable();
+  });
+});
+
+// ANALYSIS TAB (ALL CHECKED TESTS)
+function renderAnalysisTable() {
+  const db = loadDb(), tbody = document.getElementById('analysisTableBody'), empty = document.getElementById('emptyAnalysisMsg');
+  tbody.innerHTML = '';
+  if (!db.length) { empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  db.forEach((rec, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i+1}</td><td style="font-weight:700;text-align:left;">${rec.testName}</td>
+      <td style="font-size:0.78rem;color:var(--muted);">${rec.date}</td>
+      <td>${subMarks(rec.subStats.Physics)}</td><td>${subMarks(rec.subStats.Chemistry)}</td><td>${subMarks(rec.subStats.Biology)}</td>
+      <td style="font-weight:800;color:#60a5fa;">${rec.totalScore}</td><td>${rec.accuracy}</td>
+      <td style="white-space:nowrap;"><button class="btn btn-sm" data-v="${rec.id}">View</button> <button class="btn btn-danger btn-sm" data-d="${rec.id}">Del</button></td>`;
+    tr.querySelector(`[data-v="${rec.id}"]`).addEventListener('click', () => {
+      runWithMedLoader('Loading Report...', `Opening "${rec.testName}"...`, 400, () => { displayRecord(rec); showPage('resultsPage'); });
+    });
+    tr.querySelector(`[data-d="${rec.id}"]`).addEventListener('click', () => {
+      if (confirm(`Delete "${rec.testName}"?`)) { saveDb(loadDb().filter(x => x.id !== rec.id)); renderAnalysisTable(); }
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+document.getElementById('clearDbBtn').addEventListener('click', () => { if (confirm('Delete all checked tests?')) { saveDb([]); renderAnalysisTable(); } });
+
+// GRAPHS TAB
+function renderGraphsDashboard() {
+  const db = [...loadDb()].reverse();
+  const emptyEl = document.getElementById('graphsEmpty'), contentEl = document.getElementById('graphsContent');
+  if (!db.length) { emptyEl.style.display = 'block'; contentEl.style.display = 'none'; return; }
+  emptyEl.style.display = 'none'; contentEl.style.display = 'block';
+
+  const n = db.length, scores = db.map(r => r.totalScore);
+  const avg = (scores.reduce((a,b)=>a+b,0)/n).toFixed(1), best = Math.max(...scores);
+  const tC = db.reduce((a,r)=>a+r.correct,0), tI = db.reduce((a,r)=>a+r.incorrect,0), tS = db.reduce((a,r)=>a+r.skipped,0);
+  const avgAcc = (tC+tI)>0 ? ((tC/(tC+tI))*100).toFixed(1)+'%' : '0%';
+  const avgP = (db.reduce((a,r)=>a+subMarks(r.subStats.Physics),0)/n).toFixed(1);
+  const avgCh = (db.reduce((a,r)=>a+subMarks(r.subStats.Chemistry),0)/n).toFixed(1);
+  const avgB = (db.reduce((a,r)=>a+subMarks(r.subStats.Biology),0)/n).toFixed(1);
+  const ranked = [{n:'Physics',p:avgP/180},{n:'Chemistry',p:avgCh/180},{n:'Biology',p:avgB/360}].sort((a,b)=>b.p-a.p);
+
+  document.getElementById('grTests').textContent = n;
+  document.getElementById('grAvg').textContent = avg;
+  document.getElementById('grBest').textContent = `${best}/720`;
+  document.getElementById('grAcc').textContent = avgAcc;
+  document.getElementById('grStrong').textContent = ranked[0].n;
+  document.getElementById('grWeak').textContent = ranked[2].n;
+
+  const labels = db.map(r => r.testName.length > 15 ? r.testName.slice(0,14)+'…' : r.testName);
+  Object.values(chartInstances).forEach(c => { try { c.destroy(); } catch {} }); chartInstances = {};
+  const opts = {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#cbd5e1' } } },
+    scales: { x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }, y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } } }
+  };
+
+  chartInstances.score = new Chart(document.getElementById('scoreTrendChart'), {
+    type: 'line', data: { labels, datasets: [{ label: 'Total (/720)', data: scores, borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.18)', fill: true, tension: 0.35, pointRadius: 5 }] }, options: opts
+  });
+  chartInstances.subTrend = new Chart(document.getElementById('subjectTrendChart'), {
+    type: 'line', data: { labels, datasets: [
+      { label: 'Physics (/180)', data: db.map(r=>subMarks(r.subStats.Physics)), borderColor: '#818cf8', tension: 0.3, pointRadius: 4 },
+      { label: 'Chemistry (/180)', data: db.map(r=>subMarks(r.subStats.Chemistry)), borderColor: '#f472b6', tension: 0.3, pointRadius: 4 },
+      { label: 'Biology (/360)', data: db.map(r=>subMarks(r.subStats.Biology)), borderColor: '#34d399', tension: 0.3, pointRadius: 4 }
+    ] }, options: opts
+  });
+  chartInstances.subAvg = new Chart(document.getElementById('subjectAvgBarChart'), {
+    type: 'bar', data: { labels: ['Physics (/180)', 'Chemistry (/180)', 'Biology (/360)'], datasets: [{ label: 'Avg Marks', data: [avgP, avgCh, avgB], backgroundColor: ['rgba(129,140,248,0.8)','rgba(244,114,182,0.8)','rgba(52,211,153,0.8)'], borderRadius: 8 }] }, options: opts
+  });
+  chartInstances.cis = new Chart(document.getElementById('accuracyDoughnutChart'), {
+    type: 'doughnut', data: { labels: ['Correct','Incorrect','Skipped'], datasets: [{ data: [tC,tI,tS], backgroundColor: ['#10b981','#ef4444','#64748b'], borderColor: '#0b1220', borderWidth: 3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1' } } } }
+  });
+}
+
+// DOWNLOADS
+window.downloadChartPng = (id, name) => {
+  const c = document.getElementById(id); if (!c) return;
+  const a = document.createElement('a'); a.href = c.toDataURL('image/png', 1.0);
+  a.download = `${name}_${new Date().toISOString().slice(0,10)}.png`; a.click();
+};
+document.getElementById('downloadAnalyticsCsvBtn').addEventListener('click', () => {
+  const db = loadDb(); if (!db.length) return;
+  let csv = 'Test Name,Date,Physics,Chemistry,Biology,Total (/720),Correct,Incorrect,Skipped,Accuracy\n';
+  db.forEach(r => { csv += `"${r.testName}","${r.date}",${subMarks(r.subStats.Physics)},${subMarks(r.subStats.Chemistry)},${subMarks(r.subStats.Biology)},${r.totalScore},${r.correct},${r.incorrect},${r.skipped},${r.accuracy}\n`; });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `H3LIUM_All_Tests_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+});
+document.getElementById('downloadGraphsHtmlBtn').addEventListener('click', () => {
+  const db = loadDb(); if (!db.length) return;
+  const imgs = ['scoreTrendChart','subjectTrendChart','subjectAvgBarChart','accuracyDoughnutChart'].map(id => {
+    const c = document.getElementById(id); return c ? `<img src="${c.toDataURL('image/png')}" style="max-width:100%;margin:12px 0;border:1px solid #cbd5e1;border-radius:10px;">` : '';
+  }).join('');
+  const doc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>H3LIUM Graphs</title><style>body{font-family:system-ui,sans-serif;padding:24px;}</style></head><body><h1>H3LIUM OMR CHECKER — Progress Graphs</h1><p>Candidate: ${currentUser||'Student'}</p>${imgs}</body></html>`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([doc], { type: 'text/html;charset=utf-8;' }));
+  a.download = `H3LIUM_Graphs_${new Date().toISOString().slice(0,10)}.html`; a.click();
+});
+document.getElementById('downloadCsvBtn').addEventListener('click', () => {
+  if (!currentRecord) return;
+  let csv = `Test Name,${currentRecord.testName}\nDate,${currentRecord.date}\n\nQuestion,Subject,Your Answer,Correct Key,Status,Marks\n`;
+  currentRecord.details.forEach(r => { csv += `Q${r.q},${r.sub},${r.ans||'Skipped'},${r.key||'-'},${r.status.toUpperCase()},${r.marks}\n`; });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `${currentRecord.testName.replace(/[^a-z0-9]/gi,'_')}_Analysis.csv`; a.click();
+});
+document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
+  if (!currentRecord) return;
+  const qRows = currentRecord.details.map(r => `<tr><td>Q${r.q}</td><td>${r.sub}</td><td>${r.ans?'('+r.ans+')':'—'}</td><td>${r.key?'('+r.key+')':'—'}</td><td>${r.status.toUpperCase()}</td><td>${r.marks>0?'+4':r.marks}</td></tr>`).join('');
+  const doc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${currentRecord.testName}</title><style>body{font-family:system-ui,sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:6px;text-align:center;}th{background:#f1f5f9;}</style></head><body><h1>${currentRecord.testName}</h1><p>Score: <b>${currentRecord.totalScore}/720</b> | Accuracy: ${currentRecord.accuracy}</p><table><tr><th>Q.No</th><th>Subject</th><th>Your</th><th>Key</th><th>Status</th><th>Marks</th></tr>${qRows}</table></body></html>`;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([doc], { type: 'text/html;charset=utf-8;' }));
+  a.download = `${currentRecord.testName.replace(/[^a-z0-9]/gi,'_')}_Report.html`; a.click();
+});
+
+// INIT
+(function init() {
+  const saved = localStorage.getItem(USER_STORAGE_KEY);
+  if (saved) {
+    currentUser = saved;
+    document.getElementById('headerUserName').textContent = saved;
+    document.getElementById('homeGreetingName').textContent = saved;
+    goHome();
+  } else {
+    showPage('loginPage');
+  }
+})();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW registration failed:', err));
+  });
+}
+</script>
+</body>
+</html>

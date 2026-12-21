@@ -1,9 +1,11 @@
-const CACHE_NAME = 'h3lium-omr-pwa-v1';
+const CACHE_NAME = 'h3lium-omr-pwa-v3';
 const APP_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {

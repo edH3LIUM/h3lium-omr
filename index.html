@@ -9,8 +9,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="H3LIUM OMR">
 <link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -346,6 +348,14 @@
           <input type="password" id="loginPin" placeholder="Enter any PIN or leave blank">
         </div>
         <button type="submit" class="login-btn">Enter H3LIUM OMR CHECKER →</button>
+        <div id="h3InstallBox" style="margin-top:12px; display:none;">
+          <button type="button" id="h3InstallBtn" style="width:100%; padding:12px 16px; border-radius:12px; border:1px solid rgba(52,211,153,0.45); background:rgba(16,185,129,0.12); color:#34d399; font-weight:700; font-size:0.92rem; cursor:pointer; transition:0.15s;">
+            📲 Download / Install App
+          </button>
+          <p id="h3InstallGuide" style="display:none; margin-top:8px; font-size:0.78rem; line-height:1.45; color:#94a3b8; background:rgba(11,18,32,0.85); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:9px 11px;">
+            Direct install block ho toh browser menu (<strong style="color:#e2e8f0;">⋮</strong>) khol kar <strong style="color:#34d399;">Create shortcut</strong> ya <strong style="color:#34d399;">Add to Home screen</strong> par tap karein.
+          </p>
+        </div>
       </form>
     </div>
   </div>
@@ -714,7 +724,22 @@ function setBottomNavActive(tabId) {
   if (tabId) document.getElementById(tabId).classList.add('active');
 }
 
-function showPage(pageId) {
+let activePageId = 'loginPage';
+let isHandlingPopState = false;
+
+const BACK_PARENT_MAP = {
+  testInfoPage: 'homePage',
+  uploadKeyPage: 'testInfoPage',
+  ocrReviewPage: 'uploadKeyPage',
+  physicsPage: 'ocrReviewPage',
+  chemistryPage: 'physicsPage',
+  biologyPage: 'chemistryPage',
+  resultsPage: 'homePage',
+  analysisPage: 'homePage',
+  graphsPage: 'homePage'
+};
+
+function showPage(pageId, pushHistory = true) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active', 'entering'));
   const target = document.getElementById(pageId);
   target.classList.add('entering');
@@ -725,6 +750,17 @@ function showPage(pageId) {
   const isHome = pageId === 'homePage';
   document.getElementById('appHeader').style.display = isHome ? 'block' : 'none';
   document.getElementById('bottomNav').classList.toggle('show', pageId !== 'loginPage');
+
+  if (pageId === 'homePage') setBottomNavActive('bnavHome');
+  else if (pageId === 'analysisPage') setBottomNavActive('bnavAnalysis');
+  else if (pageId === 'graphsPage') setBottomNavActive('bnavGraphs');
+
+  if (pushHistory && !isHandlingPopState && pageId !== activePageId) {
+    try {
+      history.pushState({ h3Page: pageId }, '', '#' + pageId);
+    } catch (e) {}
+  }
+  activePageId = pageId;
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1149,6 +1185,83 @@ document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
   } else {
     showPage('loginPage');
   }
+})();
+
+// Mobile / Browser Hardware Back Button Handler
+window.addEventListener('popstate', (event) => {
+  const targetPage = event.state && event.state.h3Page;
+  isHandlingPopState = true;
+  if (targetPage && document.getElementById(targetPage)) {
+    if (targetPage === 'homePage') {
+      refreshHomeStats();
+      setBottomNavActive('bnavHome');
+    } else if (targetPage === 'analysisPage') {
+      renderAnalysisTable();
+      setBottomNavActive('bnavAnalysis');
+    } else if (targetPage === 'graphsPage') {
+      setBottomNavActive('bnavGraphs');
+    }
+    showPage(targetPage, false);
+    if (targetPage === 'graphsPage') renderGraphsDashboard();
+  } else if (activePageId !== 'loginPage' && activePageId !== 'homePage') {
+    const parent = BACK_PARENT_MAP[activePageId] || 'homePage';
+    if (parent === 'homePage') refreshHomeStats();
+    showPage(parent, false);
+    try { history.replaceState({ h3Page: parent }, '', '#' + parent); } catch (e) {}
+  }
+  isHandlingPopState = false;
+});
+
+// Set initial history state on load
+try {
+  history.replaceState({ h3Page: activePageId }, '', '#' + activePageId);
+} catch (e) {}
+
+// Login Page PWA Download / Install Button Logic
+(() => {
+  const box = document.getElementById('h3InstallBox');
+  const btn = document.getElementById('h3InstallBtn');
+  const guide = document.getElementById('h3InstallGuide');
+  if (!box || !btn || !guide) return;
+
+  const isStandalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+  if (isStandalone) return;
+
+  let deferredPrompt = null;
+
+  // Show button after 1.5s even if browser suppresses beforeinstallprompt
+  const fallbackTimer = setTimeout(() => {
+    box.style.display = 'block';
+  }, 1500);
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    clearTimeout(fallbackTimer);
+    deferredPrompt = e;
+    box.style.display = 'block';
+    btn.textContent = '📲 Install H3LIUM OMR App';
+    guide.style.display = 'none';
+  });
+
+  btn.addEventListener('click', async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      if (choice && choice.outcome === 'accepted') {
+        box.style.display = 'none';
+      }
+    } else {
+      guide.style.display = guide.style.display === 'none' ? 'block' : 'none';
+    }
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    box.style.display = 'none';
+  });
 })();
 
 if ('serviceWorker' in navigator) {

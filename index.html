@@ -353,7 +353,7 @@
             📲 Download / Install App
           </button>
           <p id="h3InstallGuide" style="display:none; margin-top:8px; font-size:0.78rem; line-height:1.45; color:#94a3b8; background:rgba(11,18,32,0.85); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:9px 11px;">
-            Direct install popup na khule toh Chrome menu (<strong style="color:#e2e8f0;">⋮</strong>) khol kar <strong style="color:#34d399;">Create shortcut</strong> ya <strong style="color:#34d399;">Add to Home screen</strong> par tap karein.
+            Direct install popup na khule toh browser menu (<strong style="color:#e2e8f0;">⋮ / Share</strong>) khol kar <strong style="color:#34d399;">Add to Home screen</strong> ya <strong style="color:#34d399;">Install app</strong> par tap karein.
           </p>
         </div>
       </form>
@@ -1216,7 +1216,7 @@ try {
   history.replaceState({ h3Page: activePageId }, '', '#' + activePageId);
 } catch (e) {}
 
-// Login Page PWA Download / Install Button Logic
+// Login Page PWA Download / Install Button Logic (v5)
 (() => {
   const box = document.getElementById('h3InstallBox');
   const btn = document.getElementById('h3InstallBtn');
@@ -1232,6 +1232,39 @@ try {
   }
 
   let deferredPrompt = null;
+  let statusEl = document.getElementById('h3InstallStatus');
+  if (!statusEl) {
+    statusEl = document.createElement('div');
+    statusEl.id = 'h3InstallStatus';
+    statusEl.style.cssText = 'margin-top:6px;font-size:0.74rem;color:#64748b;text-align:center;';
+    box.appendChild(statusEl);
+  }
+
+  function setStatus(msg) {
+    statusEl.textContent = msg;
+  }
+
+  // Expose helper on window so external install-button.js won't conflict
+  window.h3TriggerInstall = async function () {
+    if (deferredPrompt) {
+      try {
+        setStatus('Opening install prompt...');
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        if (choice && choice.outcome === 'accepted') {
+          box.style.display = 'none';
+          return;
+        }
+        setStatus('Install dismissed. You can also use browser menu.');
+      } catch (err) {
+        setStatus('Prompt failed: ' + (err && err.message ? err.message : 'browser blocked'));
+      }
+    }
+    guide.style.display = 'block';
+    btn.textContent = 'ℹ️ Use Browser Menu to Install';
+    setStatus('Browser did not fire install prompt (already installed / engagement / policy).');
+  };
 
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
@@ -1239,21 +1272,13 @@ try {
     box.style.display = 'block';
     btn.textContent = '📲 Install H3LIUM OMR App';
     guide.style.display = 'none';
+    setStatus('Ready for 1-tap install.');
   });
 
-  btn.addEventListener('click', async () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      const choice = await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      if (choice && choice.outcome === 'accepted') {
-        box.style.display = 'none';
-      }
-      return;
-    }
-    const isInstalled = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    btn.textContent = isInstalled ? '✅ App Already Installed' : 'ℹ️ Use Browser Menu to Install';
-    guide.style.display = 'block';
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    window.h3TriggerInstall();
   });
 
   window.addEventListener('appinstalled', () => {

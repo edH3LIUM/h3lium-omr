@@ -1,4 +1,4 @@
-const CACHE_NAME = 'h3lium-omr-pwa-v3';
+const CACHE_NAME = 'h3lium-omr-pwa-v5';
 const APP_ASSETS = [
   './',
   './index.html',

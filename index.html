@@ -1249,9 +1249,11 @@ try {
       if (choice && choice.outcome === 'accepted') {
         box.style.display = 'none';
       }
-    } else {
-      guide.style.display = guide.style.display === 'none' ? 'block' : 'none';
+      return;
     }
+    const isInstalled = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    btn.textContent = isInstalled ? '✅ App Already Installed' : 'ℹ️ Use Browser Menu to Install';
+    guide.style.display = 'block';
   });
 
   window.addEventListener('appinstalled', () => {

@@ -393,6 +393,32 @@
       <div class="stat-card"><div class="stat-lbl">Best Score</div><div class="stat-val" id="homeBestScore" style="color:#fbbf24;">—</div></div>
     </div>
 
+    <div class="card" id="cloudSyncCard">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div class="card-title" style="margin:0;">☁️ Single-User Cloud Sync (JSONBin)</div>
+        <span id="syncBadge" class="pill pill-skip">Local Only</span>
+      </div>
+      <div class="card-sub" style="margin-top:6px;">
+        Apne phone aur tab ke beech purane tests automatically sync karo. Logout karne par data delete nahi hoga.
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-bottom:12px;">
+        <div class="input-group" style="margin:0;">
+          <label for="syncBinId">JSONBin Bin ID</label>
+          <input type="text" id="syncBinId" placeholder="e.g., 67abc123..." autocomplete="off">
+        </div>
+        <div class="input-group" style="margin:0;">
+          <label for="syncApiKey">JSONBin X-Master-Key</label>
+          <input type="password" id="syncApiKey" placeholder="$2a$10$..." autocomplete="off">
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-success btn-sm" id="saveSyncBtn">💾 Save &amp; Pull Now</button>
+        <button type="button" class="btn btn-outline btn-sm" id="pushSyncBtn">⬆️ Push Local Data</button>
+        <button type="button" class="btn btn-danger btn-sm" id="clearSyncCredsBtn">Clear Sync Key</button>
+      </div>
+      <div id="syncStatusMsg" style="margin-top:10px; font-size:0.8rem; color:var(--muted);"></div>
+    </div>
+
     <div class="card">
       <div class="card-title">How It Works</div>
       <div class="card-sub" style="margin-bottom:0;">
@@ -811,7 +837,11 @@ document.getElementById('loginForm').addEventListener('submit', (e) => {
   localStorage.setItem(USER_STORAGE_KEY, name);
   document.getElementById('headerUserName').textContent = name;
   document.getElementById('homeGreetingName').textContent = name;
-  runWithMedLoader(`Welcome, ${name}!`, 'Initializing H3LIUM NEET diagnostic suite...', 750, goHome);
+  runWithMedLoader(`Welcome, ${name}!`, 'Initializing H3LIUM NEET diagnostic suite...', 750, () => {
+    goHome();
+    hydrateSyncInputs();
+    pullAndMergeCloud().catch(() => {});
+  });
 });
 
 document.getElementById('logoutBtn').addEventListener('click', () => {
@@ -998,6 +1028,7 @@ document.getElementById('submitFinalOmrBtn').addEventListener('click', () => {
   runWithMedLoader(`Evaluating "${activeTestName}"`, 'Analyzing Physics, Chemistry & Biology pulses...', 1200, () => {
     const rec = buildRecord();
     const db = loadDb(); db.unshift(rec); saveDb(db);
+    pushDbToCloud(db).catch(err => setSyncStatus('Saved locally; cloud push failed: ' + err.message, true));
     displayRecord(rec);
     showPage('resultsPage');
   });
@@ -1174,6 +1205,104 @@ document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
   a.download = `${currentRecord.testName.replace(/[^a-z0-9]/gi,'_')}_Report.html`; a.click();
 });
 
+
+const SYNC_CFG_KEY = 'h3lium_omr_sync_cfg_v1';
+
+function loadSyncCfg() {
+  try { return JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || '{}'); } catch { return {}; }
+}
+function saveSyncCfg(cfg) {
+  localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(cfg));
+}
+function setSyncStatus(msg, isErr = false) {
+  const el = document.getElementById('syncStatusMsg');
+  const badge = document.getElementById('syncBadge');
+  if (el) {
+    el.textContent = msg;
+    el.style.color = isErr ? '#f87171' : '#34d399';
+  }
+  if (badge) {
+    const cfg = loadSyncCfg();
+    if (cfg.binId && cfg.apiKey) {
+      badge.textContent = isErr ? 'Sync Error' : 'Synced';
+      badge.className = 'pill ' + (isErr ? 'pill-bad' : 'pill-ok');
+    } else {
+      badge.textContent = 'Local Only';
+      badge.className = 'pill pill-skip';
+    }
+  }
+}
+function hydrateSyncInputs() {
+  const cfg = loadSyncCfg();
+  const binEl = document.getElementById('syncBinId');
+  const keyEl = document.getElementById('syncApiKey');
+  if (binEl) binEl.value = cfg.binId || '';
+  if (keyEl) keyEl.value = cfg.apiKey || '';
+  setSyncStatus(cfg.binId && cfg.apiKey ? 'Sync key saved. Ready to auto-sync.' : 'Local storage active. Add Bin ID + Key for multi-device sync.');
+}
+function mergeRecords(localDb, remoteDb) {
+  const map = new Map();
+  (Array.isArray(remoteDb) ? remoteDb : []).forEach(r => { if (r && r.id) map.set(r.id, r); });
+  (Array.isArray(localDb) ? localDb : []).forEach(r => { if (r && r.id) map.set(r.id, r); });
+  return Array.from(map.values()).sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+}
+async function pushDbToCloud(records) {
+  const cfg = loadSyncCfg();
+  if (!cfg.binId || !cfg.apiKey) return;
+  const resp = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(cfg.binId)}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Master-Key': cfg.apiKey
+    },
+    body: JSON.stringify({ owner: currentUser || 'H3LIUM', updatedAt: new Date().toISOString(), records })
+  });
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
+  setSyncStatus(`Auto-pushed ${records.length} tests to cloud (${new Date().toLocaleTimeString()}).`);
+}
+async function pullAndMergeCloud() {
+  const cfg = loadSyncCfg();
+  if (!cfg.binId || !cfg.apiKey) return;
+  setSyncStatus('Pulling cloud tests...');
+  const resp = await fetch(`https://api.jsonbin.io/v3/b/${encodeURIComponent(cfg.binId)}/latest`, {
+    headers: { 'X-Master-Key': cfg.apiKey }
+  });
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
+  const json = await resp.json();
+  const remoteRecords = (json && json.record && Array.isArray(json.record.records)) ? json.record.records : [];
+  const merged = mergeRecords(loadDb(), remoteRecords);
+  saveDb(merged);
+  refreshHomeStats();
+  renderAnalysisTable();
+  setSyncStatus(`Synced! ${merged.length} tests available across devices.`);
+}
+
+document.getElementById('saveSyncBtn')?.addEventListener('click', async () => {
+  const binId = (document.getElementById('syncBinId').value || '').trim();
+  const apiKey = (document.getElementById('syncApiKey').value || '').trim();
+  if (!binId || !apiKey) {
+    setSyncStatus('Bin ID aur X-Master-Key dono daalo.', true);
+    return;
+  }
+  saveSyncCfg({ binId, apiKey });
+  try {
+    await pullAndMergeCloud();
+  } catch (err) {
+    setSyncStatus('Pull failed: ' + err.message, true);
+  }
+});
+document.getElementById('pushSyncBtn')?.addEventListener('click', async () => {
+  try {
+    await pushDbToCloud(loadDb());
+  } catch (err) {
+    setSyncStatus('Push failed: ' + err.message, true);
+  }
+});
+document.getElementById('clearSyncCredsBtn')?.addEventListener('click', () => {
+  localStorage.removeItem(SYNC_CFG_KEY);
+  hydrateSyncInputs();
+});
+
 // INIT
 (function init() {
   const saved = localStorage.getItem(USER_STORAGE_KEY);
@@ -1182,6 +1311,8 @@ document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
     document.getElementById('headerUserName').textContent = saved;
     document.getElementById('homeGreetingName').textContent = saved;
     goHome();
+    hydrateSyncInputs();
+    pullAndMergeCloud().catch(() => {});
   } else {
     showPage('loginPage');
   }

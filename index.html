@@ -842,6 +842,119 @@
     gap: 10px;
   }
 
+
+  /* Left Drawer + Clean Header */
+  .menu-trigger-btn {
+    width: 40px; height: 40px; border-radius: 12px;
+    border: 1px solid var(--card-border); background: rgba(255,255,255,0.06);
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    cursor: pointer; transition: 0.16s ease; flex-shrink: 0;
+  }
+  .menu-trigger-btn:hover { background: rgba(16,185,129,0.14); border-color: var(--success); }
+  .menu-trigger-btn span {
+    width: 18px; height: 2px; border-radius: 999px; background: var(--text); display: block;
+  }
+  .brand-wordmark {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 1.05rem; font-weight: 900; letter-spacing: 0.04em; color: var(--text);
+  }
+  .header-right-badge {
+    font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em;
+    padding: 5px 10px; border-radius: 999px;
+    background: rgba(59,130,246,0.14); color: var(--primary);
+    border: 1px solid rgba(59,130,246,0.3);
+  }
+  .drawer-backdrop {
+    position: fixed; inset: 0; z-index: 120;
+    background: rgba(2, 6, 23, 0.62); backdrop-filter: blur(4px);
+    opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+  }
+  .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+  .side-drawer {
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 130;
+    width: min(290px, 82vw);
+    background: var(--card); border-right: 1px solid var(--card-border);
+    box-shadow: 18px 0 48px rgba(0,0,0,0.45);
+    padding: 20px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-104%); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .side-drawer.open { transform: translateX(0); }
+  .drawer-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 12px; border-bottom: 1px solid var(--card-border);
+  }
+  .drawer-title { font-size: 1.05rem; font-weight: 900; color: var(--text); }
+  .drawer-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+  .drawer-close-btn {
+    width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--card-border);
+    background: transparent; color: var(--text); font-size: 1rem; font-weight: 700; cursor: pointer;
+  }
+  .drawer-section-label {
+    font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); margin-top: 4px;
+  }
+  .drawer-theme-list { display: flex; flex-direction: column; gap: 6px; }
+  .drawer-theme-item {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px; border-radius: 12px; border: 1px solid var(--card-border);
+    background: rgba(148,163,184,0.06); color: var(--text); font-size: 0.9rem; font-weight: 700;
+    cursor: pointer; transition: 0.15s ease;
+  }
+  .drawer-theme-item .dt-check { opacity: 0; color: var(--success); }
+  .drawer-theme-item.active {
+    background: rgba(16,185,129,0.16); border-color: var(--success); color: var(--success);
+  }
+  .drawer-theme-item.active .dt-check { opacity: 1; }
+  .drawer-divider { height: 1px; background: var(--card-border); margin: 6px 0; }
+  .drawer-action-btn {
+    width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 14px; border-radius: 12px; font-size: 0.92rem; font-weight: 800; cursor: pointer;
+  }
+
+  /* Lock Home Screen Scroll (no bounce/extra blank area) */
+  body.home-locked {
+    overflow: hidden !important;
+    height: 100dvh;
+    padding-bottom: 0 !important;
+  }
+  body.home-locked .container {
+    height: calc(100dvh - 66px - 74px - env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    overflow: hidden;
+  }
+  body.home-locked #homePage {
+    min-height: 0 !important;
+    height: 100%;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  body.home-locked #homePage .home-hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(16,185,129,0.22), transparent 62%),
+      linear-gradient(145deg, rgba(16,185,129,0.14), rgba(59,130,246,0.14));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 16px 36px rgba(0,0,0,0.25);
+  }
+  body.home-locked #homePage .home-stats-grid .stat-card {
+    border-top: 3px solid var(--accent);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.16);
+  }
+  body.home-locked #homePage .home-stats-grid .stat-card:nth-child(2) { border-top-color: var(--success); }
+  body.home-locked #homePage .home-stats-grid .stat-card:nth-child(3) { border-top-color: var(--primary); }
+  body.home-locked #homePage .home-stats-grid .stat-card:nth-child(4) { border-top-color: var(--warning); }
+
 </style>
 </head>
 <body>
@@ -901,15 +1014,42 @@
 <!-- ==================== TOP HEADER ==================== -->
 <div class="header" id="appHeader" style="display:none;">
   <div class="header-inner">
-    <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-      <button type="button" class="user-chip user-chip-btn" id="headerProfileBtn" title="Candidate Profile & Target"><span class="live-dot"></span><span>🧬 H3LIUM</span><span class="chip-sep">•</span><span id="headerUserName">Student</span></button>
+    <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+      <button type="button" class="menu-trigger-btn" id="menuDrawerBtn" aria-label="Open Menu" title="Menu">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="brand-wordmark" id="headerBrandMark">
+        <span class="live-dot"></span>
+        <span>H3LIUM</span>
+      </div>
     </div>
-    <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
-      <button class="btn btn-danger btn-sm hdr-action-btn" id="logoutBtn" title="Logout" aria-label="Logout"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Logout</span></button>
-      <button type="button" class="btn btn-outline btn-sm hdr-action-btn" id="themeBtn" title="Cycle Theme" aria-label="Cycle Theme"><span id="themeIcon">🌑</span><span id="themeLabel">Dark</span></button>
-    </div>
+    <div class="header-right-badge" id="headerTargetBadge">NEET 2027</div>
   </div>
 </div>
+
+<!-- LEFT SLIDE-OUT DRAWER -->
+<div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+<aside class="side-drawer" id="sideDrawer" aria-label="Navigation & Settings Drawer">
+  <div class="drawer-head">
+    <div>
+      <div class="drawer-title">🧬 H3LIUM OMR</div>
+      <div class="drawer-sub" id="drawerUserLabel">Candidate Suite</div>
+    </div>
+    <button type="button" class="drawer-close-btn" id="drawerCloseBtn" aria-label="Close Menu">✕</button>
+  </div>
+  <div class="drawer-section-label">Appearance</div>
+  <div class="drawer-theme-list">
+    <button type="button" class="drawer-theme-item" data-theme-choice="dark"><span>🌑 Dark</span><span class="dt-check">✓</span></button>
+    <button type="button" class="drawer-theme-item" data-theme-choice="light"><span>☀️ Light</span><span class="dt-check">✓</span></button>
+    <button type="button" class="drawer-theme-item" data-theme-choice="vintage"><span>📜 Vintage</span><span class="dt-check">✓</span></button>
+    <button type="button" class="drawer-theme-item" data-theme-choice="royal"><span>👑 Royal</span><span class="dt-check">✓</span></button>
+  </div>
+  <div class="drawer-divider"></div>
+  <button type="button" class="drawer-action-btn drawer-logout-btn" id="logoutBtn">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    <span>Logout</span>
+  </button>
+</aside>
 
 <div class="container">
 
@@ -1402,6 +1542,8 @@ function showPage(pageId, pushHistory = true) {
   if (hdr) hdr.style.display = isHome ? 'block' : 'none';
   if (bnav) bnav.classList.toggle('show', pageId !== 'loginPage');
 
+  document.body.classList.toggle('home-locked', pageId === 'homePage');
+  if (typeof closeSideDrawer === 'function') closeSideDrawer();
   if (pageId === 'homePage') setBottomNavActive('bnavHome');
   else if (pageId === 'analysisPage') setBottomNavActive('bnavAnalysis');
   else if (pageId === 'graphsPage') setBottomNavActive('bnavGraphs');
@@ -2203,6 +2345,9 @@ function applyTheme(themeName, save = true) {
   if (lLbl) lLbl.textContent = meta.label;
   const themeBtn = document.getElementById('themeBtn');
   if (themeBtn) themeBtn.title = `Theme: ${meta.label} (Tap for next)`;
+  document.querySelectorAll('.drawer-theme-item').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-theme-choice') === t);
+  });
   if (activePageId === 'graphsPage') renderGraphsDashboard();
   if (activePageId === 'resultsPage' && currentRecord) renderResultMiniCharts(currentRecord);
 }
@@ -2396,6 +2541,38 @@ try {
   if (screen.orientation && screen.orientation.addEventListener) {
     screen.orientation.addEventListener('change', () => setTimeout(syncOrientation, 140));
   }
+})();
+
+
+function closeSideDrawer() {
+  const dr = document.getElementById('sideDrawer');
+  const bd = document.getElementById('drawerBackdrop');
+  if (dr) dr.classList.remove('open');
+  if (bd) bd.classList.remove('open');
+}
+function openSideDrawer() {
+  const dr = document.getElementById('sideDrawer');
+  const bd = document.getElementById('drawerBackdrop');
+  const lbl = document.getElementById('drawerUserLabel');
+  if (lbl) lbl.textContent = currentUser || 'Candidate Suite';
+  if (dr) dr.classList.add('open');
+  if (bd) bd.classList.add('open');
+}
+
+(function bindDrawerControls() {
+  const openBtn = document.getElementById('menuDrawerBtn');
+  const closeBtn = document.getElementById('drawerCloseBtn');
+  const backdrop = document.getElementById('drawerBackdrop');
+  if (openBtn) openBtn.addEventListener('click', openSideDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeSideDrawer);
+  if (backdrop) backdrop.addEventListener('click', closeSideDrawer);
+  document.querySelectorAll('.drawer-theme-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const choice = btn.getAttribute('data-theme-choice');
+      if (choice && typeof applyTheme === 'function') applyTheme(choice, true);
+      closeSideDrawer();
+    });
+  });
 })();
 
 if ('serviceWorker' in navigator) {

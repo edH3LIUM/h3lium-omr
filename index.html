@@ -302,33 +302,31 @@
 
   .pdf-subject-sections { display: none; }
   .pdf-sec-box {
-    border-radius: 16px;
+    border-radius: 18px;
     padding: 16px 18px;
     margin-bottom: 18px;
     border: 1.5px solid #cbd5e1;
-    background: #f8fafc;
+    background: #ffffff;
   }
-  .pdf-sec-phy { background: #f5f7ff; border-color: #c7d2fe; }
-  .pdf-sec-chem { background: #fdf4ff; border-color: #f5d0fe; }
-  .pdf-sec-bio { background: #f0fdf4; border-color: #bbf7d0; }
+  .pdf-sec-phy { background: #f5f8ff; border-color: #bfdbfe; }
+  .pdf-sec-chem { background: #fdf6ff; border-color: #f0abfc; }
+  .pdf-sec-bio { background: #f3fdf7; border-color: #a7f3d0; }
   .pdf-sec-head {
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
-    padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid rgba(15,23,42,0.12);
+    padding: 10px 14px; margin-bottom: 12px; border-radius: 12px;
+    background: rgba(255,255,255,0.85); border: 1px solid rgba(15,23,42,0.08);
   }
   .pdf-sec-title { font-size: 1.05rem; font-weight: 800; color: #0f172a; }
-  .pdf-sec-meta { font-size: 0.82rem; font-weight: 600; color: #334155; }
-  .pdf-q-grid {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
-  }
-  .pdf-q-card {
-    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px;
-    padding: 7px 9px; font-size: 0.78rem; color: #0f172a;
-    display: flex; justify-content: space-between; align-items: center; gap: 6px;
-    break-inside: avoid;
-  }
-  .pdf-q-ok { border-color: #86efac; background: #f7fee7; }
-  .pdf-q-bad { border-color: #fca5a5; background: #fef2f2; }
-  .pdf-q-skip { border-color: #cbd5e1; background: #f8fafc; }
+  .pdf-sec-meta { font-size: 0.82rem; font-weight: 700; color: #334155; }
+  .pdf-line-table { width: 100%; border-collapse: separate; border-spacing: 0 4px; margin-top: 0; font-size: 0.8rem; }
+  .pdf-line-table th { background: rgba(255,255,255,0.92); color: #334155; border: 1px solid #e2e8f0; padding: 6px 8px; }
+  .pdf-line-table td { background: #ffffff; color: #0f172a; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; padding: 5px 8px; }
+  .pdf-line-table td:first-child { border-left: 1px solid #e2e8f0; border-top-left-radius: 8px; border-bottom-left-radius: 8px; font-weight: 700; }
+  .pdf-line-table td:last-child { border-right: 1px solid #e2e8f0; border-top-right-radius: 8px; border-bottom-right-radius: 8px; font-weight: 700; }
+  .pdf-line-table tr { break-inside: avoid; page-break-inside: avoid; }
+  .pdf-row-ok td { background: #f0fdf4 !important; }
+  .pdf-row-bad td { background: #fef2f2 !important; }
+  .pdf-row-skip td { background: #f8fafc !important; }
 
   @media print {
     body { background: #ffffff !important; color: #0f172a !important; padding: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -698,6 +696,20 @@
           </table>
         </div>
       </div>
+
+      <!-- Interactive Front-Page Mini Charts (Screen + PDF Page 1) -->
+      <div class="result-front-charts" style="margin-top:20px; display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
+        <div class="chart-card" style="padding:14px;">
+          <h3>Subject Marks Snapshot</h3>
+          <div class="chart-wrap" style="height:210px;"><canvas id="resSubBarChart"></canvas></div>
+        </div>
+        <div class="chart-card" style="padding:14px;">
+          <h3>Accuracy Breakdown</h3>
+          <div class="chart-wrap" style="height:210px;"><canvas id="resCisDoughnutChart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Print/PDF Only: Page 2+ Subject-by-Subject Single-Line-Per-Question Boxes -->
       <div class="pdf-subject-sections" id="pdfSubjectSections"></div>
     </div>
   </div>
@@ -1272,7 +1284,34 @@ function displayRecord(rec) {
   renderPdfSegmentedSections(rec);
 }
 
+let resBarChart = null, resDoughnutChart = null;
+function renderResultMiniCharts(rec) {
+  const barEl = document.getElementById('resSubBarChart');
+  const donEl = document.getElementById('resCisDoughnutChart');
+  if (!barEl || !donEl || typeof Chart === 'undefined') return;
+  try { resBarChart?.destroy(); } catch {}
+  try { resDoughnutChart?.destroy(); } catch {}
+  const p = subMarks(rec.subStats.Physics), ch = subMarks(rec.subStats.Chemistry), b = subMarks(rec.subStats.Biology);
+  resBarChart = new Chart(barEl, {
+    type: 'bar',
+    data: {
+      labels: ['Physics', 'Chemistry', 'Biology'],
+      datasets: [{ label: 'Marks', data: [p, ch, b], backgroundColor: ['#818cf8', '#f472b6', '#34d399'], borderRadius: 8 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } } }
+  });
+  resDoughnutChart = new Chart(donEl, {
+    type: 'doughnut',
+    data: {
+      labels: ['Correct', 'Incorrect', 'Skipped'],
+      datasets: [{ data: [rec.correct, rec.incorrect, rec.skipped], backgroundColor: ['#10b981', '#ef4444', '#94a3b8'], borderWidth: 2 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { position: 'bottom' } } }
+  });
+}
+
 function renderPdfSegmentedSections(rec) {
+  renderResultMiniCharts(rec);
   const wrap = document.getElementById('pdfSubjectSections');
   if (!wrap || !rec || !Array.isArray(rec.details)) return;
   const groups = [
@@ -1283,22 +1322,27 @@ function renderPdfSegmentedSections(rec) {
   wrap.innerHTML = groups.map(g => {
     const st = (rec.subStats && rec.subStats[g.key]) || { c: 0, i: 0, s: 0 };
     const marks = subMarks(st);
-    const items = rec.details.filter(r => r.code === g.code).map(r => {
-      const stateCls = r.status === 'correct' ? 'pdf-q-ok' : (r.status === 'incorrect' ? 'pdf-q-bad' : 'pdf-q-skip');
-      const badge = r.status === 'correct' ? '✓ +4' : (r.status === 'incorrect' ? '✕ −1' : '— 0');
-      const ansTxt = r.ans ? `(${r.ans})` : '—';
-      const keyTxt = r.key ? `(${r.key})` : '—';
-      return `<div class="pdf-q-card ${stateCls}">
-        <span><strong>Q${r.q}</strong> • You ${ansTxt} / Key ${keyTxt}</span>
-        <span style="font-weight:800;">${badge}</span>
-      </div>`;
+    const rows = rec.details.filter(r => r.code === g.code).map(r => {
+      const rowCls = r.status === 'correct' ? 'pdf-row-ok' : (r.status === 'incorrect' ? 'pdf-row-bad' : 'pdf-row-skip');
+      const statusTxt = r.status === 'correct' ? '✓ Correct' : (r.status === 'incorrect' ? '✕ Incorrect' : '— Skipped');
+      const marksTxt = r.marks > 0 ? '+4' : String(r.marks);
+      return `<tr class="${rowCls}">
+        <td>Q${r.q}</td>
+        <td>${r.ans ? '(' + r.ans + ')' : '—'}</td>
+        <td>${r.key ? '(' + r.key + ')' : '—'}</td>
+        <td>${statusTxt}</td>
+        <td>${marksTxt}</td>
+      </tr>`;
     }).join('');
     return `<div class="pdf-sec-box ${g.cls}">
       <div class="pdf-sec-head">
         <div class="pdf-sec-title">${g.icon} ${g.key} (${g.range})</div>
         <div class="pdf-sec-meta">Marks: <strong>${marks}/${g.maxMarks}</strong> • ✓ ${st.c} | ✕ ${st.i} | — ${st.s}</div>
       </div>
-      <div class="pdf-q-grid">${items}</div>
+      <table class="pdf-line-table">
+        <thead><tr><th>Q. No.</th><th>Your Ans</th><th>Key</th><th>Status</th><th>Marks</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
     </div>`;
   }).join('');
 }

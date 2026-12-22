@@ -341,12 +341,13 @@
       <form id="loginForm">
         <div class="input-group">
           <label for="loginName">Your Name / Candidate ID</label>
-          <input type="text" id="loginName" placeholder="e.g., Sudhanshu or PRMM001" required autocomplete="off">
+          <input type="text" id="loginName" placeholder="Enter Candidate Name" required autocomplete="off">
         </div>
         <div class="input-group">
-          <label for="loginPin">Access PIN (Optional)</label>
-          <input type="password" id="loginPin" placeholder="Enter any PIN or leave blank">
+          <label for="loginPin">Access PIN / Password</label>
+          <input type="password" id="loginPin" placeholder="Enter your access PIN" required autocomplete="current-password">
         </div>
+        <div id="loginErrorMsg" style="display:none; margin-bottom:12px; padding:9px 12px; border-radius:10px; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); color:#fca5a5; font-size:0.82rem; text-align:left;"></div>
         <button type="submit" class="login-btn">Enter H3LIUM OMR CHECKER →</button>
         <div id="h3InstallBox" style="margin-top:12px; display:block;">
           <button type="button" id="h3InstallBtn" style="width:100%; padding:12px 16px; border-radius:12px; border:1px solid rgba(52,211,153,0.45); background:rgba(16,185,129,0.12); color:#34d399; font-weight:700; font-size:0.92rem; cursor:pointer; transition:0.15s;">
@@ -828,16 +829,39 @@ function openSubjectOmr(pageId) {
   showPage(pageId);
 }
 
-// LOGIN & LOGOUT
+// LOGIN & LOGOUT (Single-User Gate: SUDHANSHU MISHRA / 210608)
+const AUTH_USER_NORM = 'SUDHANSHU MISHRA';
+const AUTH_PIN_HASH = '210608';
+const AUTH_SESSION_KEY = 'h3lium_omr_auth_ok_v1';
+
+function showLoginError(msg) {
+  const el = document.getElementById('loginErrorMsg');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function clearLoginError() {
+  const el = document.getElementById('loginErrorMsg');
+  if (!el) return;
+  el.textContent = '';
+  el.style.display = 'none';
+}
+
 document.getElementById('loginForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  const name = document.getElementById('loginName').value.trim();
-  if (!name) return;
-  currentUser = name;
-  localStorage.setItem(USER_STORAGE_KEY, name);
-  document.getElementById('headerUserName').textContent = name;
-  document.getElementById('homeGreetingName').textContent = name;
-  runWithMedLoader(`Welcome, ${name}!`, 'Initializing H3LIUM NEET diagnostic suite...', 750, () => {
+  const rawName = document.getElementById('loginName').value.trim().replace(/\s+/g, ' ').toUpperCase();
+  const pin = (document.getElementById('loginPin').value || '').trim();
+  if (rawName !== AUTH_USER_NORM || pin !== AUTH_PIN_HASH) {
+    showLoginError('Invalid Candidate ID or PIN. Authorized profile: SUDHANSHU MISHRA.');
+    return;
+  }
+  clearLoginError();
+  currentUser = AUTH_USER_NORM;
+  localStorage.setItem(USER_STORAGE_KEY, AUTH_USER_NORM);
+  localStorage.setItem(AUTH_SESSION_KEY, '1');
+  document.getElementById('headerUserName').textContent = AUTH_USER_NORM;
+  document.getElementById('homeGreetingName').textContent = AUTH_USER_NORM;
+  runWithMedLoader(`Welcome, ${AUTH_USER_NORM}!`, 'Initializing H3LIUM NEET diagnostic suite...', 750, () => {
     goHome();
     hydrateSyncInputs();
     pullAndMergeCloud().catch(() => {});
@@ -846,7 +870,9 @@ document.getElementById('loginForm').addEventListener('submit', (e) => {
 
 document.getElementById('logoutBtn').addEventListener('click', () => {
   localStorage.removeItem(USER_STORAGE_KEY);
+  localStorage.removeItem(AUTH_SESSION_KEY);
   currentUser = null;
+  clearLoginError();
   document.getElementById('loginName').value = '';
   document.getElementById('loginPin').value = '';
   showPage('loginPage');
@@ -1212,7 +1238,7 @@ function loadSyncCfg() {
   try { return JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || '{}'); } catch { return {}; }
 }
 function saveSyncCfg(cfg) {
-  localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(cfg));
+  localStorage.setItem(SYNC_CFG_KEY, JSON.stringify({ ...cfg, owner: AUTH_USER_NORM }));
 }
 function setSyncStatus(msg, isErr = false) {
   const el = document.getElementById('syncStatusMsg');
@@ -1305,11 +1331,12 @@ document.getElementById('clearSyncCredsBtn')?.addEventListener('click', () => {
 
 // INIT
 (function init() {
-  const saved = localStorage.getItem(USER_STORAGE_KEY);
-  if (saved) {
-    currentUser = saved;
-    document.getElementById('headerUserName').textContent = saved;
-    document.getElementById('homeGreetingName').textContent = saved;
+  const saved = (localStorage.getItem(USER_STORAGE_KEY) || '').trim().toUpperCase();
+  const authOk = localStorage.getItem(AUTH_SESSION_KEY) === '1';
+  if (saved === AUTH_USER_NORM && authOk) {
+    currentUser = AUTH_USER_NORM;
+    document.getElementById('headerUserName').textContent = AUTH_USER_NORM;
+    document.getElementById('homeGreetingName').textContent = AUTH_USER_NORM;
     goHome();
     hydrateSyncInputs();
     pullAndMergeCloud().catch(() => {});

@@ -1,32 +1,28 @@
 {
-  "id": "/h3lium-omr/",
   "name": "H3LIUM OMR CHECKER",
-  "short_name": "H3LIUM OMR",
-  "description": "Step-by-Step NEET 180-Question OMR Evaluator, OCR Reader & Subject Analytics",
-  "start_url": "/h3lium-omr/index.html",
-  "scope": "/h3lium-omr/",
+  "short_name": "H3LIUM",
+  "start_url": "./index.html",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#070b14",
-  "theme_color": "#070b14",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
     }
   ]
 }

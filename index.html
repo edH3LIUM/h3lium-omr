@@ -1097,6 +1097,117 @@
     transform: translateY(-1px);
   }
 
+
+  .brand-icon-badge {
+    width: 32px; height: 32px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1.05rem;
+    background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(59,130,246,0.24));
+    border: 1px solid rgba(52,211,153,0.42);
+    box-shadow: 0 4px 14px rgba(16,185,129,0.2);
+  }
+  .brand-gradient-text {
+    font-size: 1.08rem; font-weight: 900; letter-spacing: 0.04em;
+    background: linear-gradient(90deg, #60a5fa, #22d3ee, #34d399);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  body[data-theme="light"] .brand-gradient-text,
+  body[data-theme="vintage"] .brand-gradient-text {
+    background: none; -webkit-text-fill-color: var(--text); color: var(--text);
+  }
+  .hdr-theme-cycle-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 12px; border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: rgba(255,255,255,0.07);
+    color: var(--text); font-size: 0.8rem; font-weight: 800;
+    cursor: pointer; transition: 0.16s ease; white-space: nowrap;
+  }
+  .hdr-theme-cycle-btn:hover {
+    border-color: var(--accent); background: rgba(59,130,246,0.16);
+  }
+  .hdr-logout-icon-btn {
+    width: 38px; height: 38px; border-radius: 12px;
+    border: 1px solid rgba(239,68,68,0.55);
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #ffffff;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: 0 6px 16px rgba(239,68,68,0.32);
+    transition: transform 0.14s ease, box-shadow 0.16s ease; flex-shrink: 0;
+  }
+  .hdr-logout-icon-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(239,68,68,0.48);
+  }
+  body.home-locked {
+    overflow: hidden !important;
+    height: 100dvh;
+    padding-bottom: 0 !important;
+  }
+  body.home-locked .container {
+    height: calc(100dvh - 64px - 68px - env(safe-area-inset-bottom, 0px));
+    min-height: 0 !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    gap: 8px;
+    overflow: hidden;
+  }
+  body.home-locked #homePage {
+    height: 100%;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  body.home-locked #homePage .neet-cd-strip {
+    margin-bottom: 0;
+    padding: 8px 12px;
+  }
+  body.home-locked #homePage .home-hero {
+    flex: 1;
+    min-height: 0;
+    padding: 14px 14px;
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  body.home-locked #homePage .home-hero h2 {
+    font-size: clamp(1.25rem, 4.6vw, 1.8rem);
+    margin-bottom: 5px;
+  }
+  body.home-locked #homePage .home-hero p {
+    font-size: 0.8rem;
+    margin-bottom: 10px;
+  }
+  body.home-locked #homePage .home-highlights {
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  body.home-locked #homePage .home-pill {
+    padding: 4px 9px;
+    font-size: 0.7rem;
+  }
+  body.home-locked #homePage .hero-cta {
+    padding: 11px 24px;
+    font-size: 0.94rem;
+  }
+  body.home-locked #homePage .home-stats-grid {
+    gap: 7px;
+  }
+  body.home-locked #homePage .stat-card {
+    padding: 9px 11px;
+  }
+  body.home-locked #homePage .stat-val {
+    font-size: 1.18rem;
+    margin-top: 2px;
+  }
+
 </style>
 </head>
 <body>
@@ -1158,18 +1269,24 @@
   <div class="header-inner">
     <div style="display:flex; align-items:center; gap:10px; min-width:0;">
       <div class="brand-wordmark" id="headerBrandMark">
-        <span class="live-dot"></span>
-        <span>H3LIUM</span>
+        <span class="brand-icon-badge" aria-hidden="true">🧬</span>
+        <span class="brand-gradient-text">H3LIUM</span>
         <span class="brand-tag">NEET 2027</span>
       </div>
     </div>
-    <button type="button" class="dots-trigger-btn" id="menuDrawerBtn" aria-label="Open Menu" title="Menu">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <circle cx="12" cy="5" r="2.2"/>
-        <circle cx="12" cy="12" r="2.2"/>
-        <circle cx="12" cy="19" r="2.2"/>
-      </svg>
-    </button>
+    <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+      <button type="button" class="hdr-theme-cycle-btn" id="themeBtn" title="Tap to change theme">
+        <span id="themeIcon">🌑</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+      <button type="button" class="hdr-logout-icon-btn" id="headerLogoutBtn" aria-label="Logout" title="Logout">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+      </button>
+    </div>
   </div>
 </div>
 
@@ -1791,6 +1908,7 @@ document.getElementById('loginForm').addEventListener('submit', (e) => {
   try {
     localStorage.setItem(USER_STORAGE_KEY, displayName);
     localStorage.setItem(AUTH_SESSION_KEY, '1');
+    sessionStorage.setItem(AUTH_SESSION_KEY, '1');
   } catch (err) {}
   const hdrNameEl = document.getElementById('headerUserName');
   if (hdrNameEl) hdrNameEl.textContent = displayName;
@@ -1803,16 +1921,23 @@ document.getElementById('loginForm').addEventListener('submit', (e) => {
   } catch (err) {}
 });
 
-document.getElementById('logoutBtn').addEventListener('click', () => {
+function performLogout() {
   if (typeof closeSideDrawer === 'function') closeSideDrawer();
-  localStorage.removeItem(USER_STORAGE_KEY);
-  localStorage.removeItem(AUTH_SESSION_KEY);
+  try {
+    localStorage.removeItem(USER_STORAGE_KEY);
+    localStorage.removeItem(AUTH_SESSION_KEY);
+    sessionStorage.removeItem(AUTH_SESSION_KEY);
+  } catch (e) {}
   currentUser = null;
   clearLoginError();
-  document.getElementById('loginName').value = '';
-  document.getElementById('loginPin').value = '';
+  const ln = document.getElementById('loginName');
+  const lp = document.getElementById('loginPin');
+  if (ln) ln.value = '';
+  if (lp) lp.value = '';
   showPage('loginPage');
-});
+}
+document.getElementById('logoutBtn')?.addEventListener('click', performLogout);
+document.getElementById('headerLogoutBtn')?.addEventListener('click', performLogout);
 
 function refreshHomeStats() {
   const db = loadDb();
@@ -2608,12 +2733,23 @@ document.getElementById('headerProfileBtn')?.addEventListener('click', () => {
 
 // INIT
 (function init() {
-  const saved = (localStorage.getItem(USER_STORAGE_KEY) || '').trim().toUpperCase();
-  const authOk = localStorage.getItem(AUTH_SESSION_KEY) === '1';
-  if (saved === AUTH_USER_NORM && authOk) {
-    currentUser = AUTH_USER_NORM;
-    document.getElementById('headerUserName').textContent = AUTH_USER_NORM;
-    const _hg = document.getElementById('homeGreetingName'); if (_hg) _hg.textContent = AUTH_USER_NORM;
+  let saved = '';
+  let authOk = false;
+  try {
+    saved = (localStorage.getItem(USER_STORAGE_KEY) || '').trim().toUpperCase();
+    authOk = (localStorage.getItem(AUTH_SESSION_KEY) === '1') || (sessionStorage.getItem(AUTH_SESSION_KEY) === '1');
+  } catch (e) {}
+  if (authOk || saved === AUTH_USER_NORM) {
+    const activeName = saved || AUTH_USER_NORM;
+    currentUser = activeName;
+    try {
+      localStorage.setItem(USER_STORAGE_KEY, activeName);
+      localStorage.setItem(AUTH_SESSION_KEY, '1');
+    } catch (e) {}
+    const hdrName = document.getElementById('headerUserName');
+    if (hdrName) hdrName.textContent = activeName;
+    const _hg = document.getElementById('homeGreetingName');
+    if (_hg) _hg.textContent = activeName;
     goHome();
     hydrateSyncInputs();
     pullAndMergeCloud().catch(() => {});

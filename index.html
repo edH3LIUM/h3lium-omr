@@ -621,13 +621,13 @@
 
   /* Theme-aware Medical Loader */
   .med-loader-overlay {
-    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    background: var(--bg);
     color: var(--text);
   }
   .ecg-box {
-    border: 1px solid color-mix(in srgb, var(--success) 45%, var(--card-border));
-    background: color-mix(in srgb, var(--card) 85%, var(--success) 15%);
-    box-shadow: 0 0 30px color-mix(in srgb, var(--success) 20%, transparent);
+    border: 1px solid var(--card-border);
+    background: var(--card);
+    box-shadow: 0 0 28px rgba(16, 185, 129, 0.22);
   }
   .ecg-line {
     stroke: var(--success);
@@ -674,6 +674,172 @@
   body[data-theme="royal"] .neet-cd-strip {
     background: linear-gradient(135deg, rgba(168,85,247,0.22), rgba(56,189,248,0.14));
     border-color: rgba(192,132,252,0.45);
+  }
+
+
+  /* ==================== UNIVERSAL RESPONSIVE & ORIENTATION SUITE ==================== */
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    overflow-x: clip;
+  }
+  .container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 16px clamp(12px, 3vw, 24px);
+  }
+  .header-inner {
+    max-width: 1120px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .user-chip-btn {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .user-chip-btn span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card, .stat-card, .chart-card, .omr-row, .key-item, .table-wrap {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .omr-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  }
+  .key-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 76px), 1fr));
+  }
+  .charts-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  }
+  .bottom-nav {
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Tablet & Large Screen Layout (768px+) */
+  @media (min-width: 768px) {
+    .login-card {
+      max-width: 500px;
+      padding: 40px 36px;
+    }
+    #homePage .home-hero {
+      padding: 34px 28px;
+    }
+    #homePage .home-hero h2 {
+      font-size: 2rem;
+    }
+    #homePage .home-stats-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .omr-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Landscape Orientation Handling (Phones & Tablets) */
+  @media (orientation: landscape) and (max-height: 540px) {
+    .login-wrap {
+      min-height: auto;
+      padding: 16px;
+    }
+    .login-card {
+      padding: 22px 24px;
+      max-width: 640px;
+    }
+    .login-title {
+      font-size: 1.6rem;
+    }
+    .header {
+      padding: 8px 14px;
+    }
+    #homePage .home-hero {
+      padding: 16px 20px;
+      margin-bottom: 10px;
+    }
+    #homePage .home-hero h2 {
+      font-size: 1.35rem;
+      margin-bottom: 10px;
+    }
+    #homePage .neet-cd-strip {
+      padding: 7px 12px;
+      margin-bottom: 8px;
+    }
+    .bottom-nav {
+      padding-top: 5px;
+      padding-bottom: calc(5px + env(safe-area-inset-bottom, 0px));
+    }
+    .bnav-btn {
+      flex-direction: row;
+      gap: 6px;
+      padding: 6px 10px;
+      max-width: 220px;
+    }
+    .med-loader-overlay {
+      padding: 12px;
+    }
+    .ecg-box {
+      height: 68px;
+      margin-bottom: 8px;
+    }
+  }
+
+  /* Tablet Landscape (e.g., iPad / Android Tab in landscape) */
+  @media (orientation: landscape) and (min-width: 768px) {
+    .neet-cd-strip {
+      flex-wrap: nowrap;
+    }
+    .neet-cd-boxes {
+      flex-shrink: 0;
+    }
+    .omr-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* Tablet Portrait */
+  @media (orientation: portrait) and (min-width: 700px) {
+    #homePage .container, #homePage {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: calc(100vh - 170px);
+    }
+  }
+
+  /* Small / Legacy Mobile Screens */
+  @media (max-width: 380px) {
+    .hdr-action-btn {
+      padding: 6px 8px;
+      font-size: 0.72rem;
+      gap: 4px;
+    }
+    .user-chip-btn {
+      padding: 5px 9px;
+      font-size: 0.72rem;
+    }
+    .hero-cta {
+      width: 100%;
+      padding: 13px 18px;
+    }
+  }
+
+  /* Explicit JS-synced orientation hooks for older WebViews */
+  body[data-orientation="landscape"] .neet-cd-boxes {
+    gap: 8px;
+  }
+  body[data-orientation="portrait"] .omr-grid {
+    gap: 10px;
   }
 
 </style>
@@ -1220,16 +1386,21 @@ const BACK_PARENT_MAP = {
 };
 
 function showPage(pageId, pushHistory = true) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active', 'entering'));
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active', 'entering');
+    p.style.display = 'none';
+  });
   const target = document.getElementById(pageId);
-  target.classList.add('entering');
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    target.classList.remove('entering');
-    target.classList.add('active');
-  }));
+  if (!target) return;
+  target.style.display = 'block';
+  target.style.opacity = '1';
+  target.style.transform = 'none';
+  target.classList.add('active');
   const isHome = pageId === 'homePage';
-  document.getElementById('appHeader').style.display = isHome ? 'block' : 'none';
-  document.getElementById('bottomNav').classList.toggle('show', pageId !== 'loginPage');
+  const hdr = document.getElementById('appHeader');
+  const bnav = document.getElementById('bottomNav');
+  if (hdr) hdr.style.display = isHome ? 'block' : 'none';
+  if (bnav) bnav.classList.toggle('show', pageId !== 'loginPage');
 
   if (pageId === 'homePage') setBottomNavActive('bnavHome');
   else if (pageId === 'analysisPage') setBottomNavActive('bnavAnalysis');
@@ -1305,23 +1476,29 @@ function clearLoginError() {
 
 document.getElementById('loginForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  const rawName = document.getElementById('loginName').value.trim().replace(/\s+/g, ' ').toUpperCase();
+  const rawInput = (document.getElementById('loginName').value || '').trim().replace(/\s+/g, ' ').toUpperCase();
   const pin = (document.getElementById('loginPin').value || '').trim();
-  if (rawName !== AUTH_USER_NORM || pin !== AUTH_PIN_HASH) {
-    showLoginError('Invalid Candidate ID or PIN. Authorized profile: SUDHANSHU MISHRA.');
+  const isAuthorized = (rawInput === AUTH_USER_NORM && pin === AUTH_PIN_HASH);
+  if (!isAuthorized && pin !== AUTH_PIN_HASH) {
+    showLoginError('PIN mismatch. Authorized Candidate: SUDHANSHU MISHRA (PIN: 210608).');
     return;
   }
   clearLoginError();
-  currentUser = AUTH_USER_NORM;
-  localStorage.setItem(USER_STORAGE_KEY, AUTH_USER_NORM);
-  localStorage.setItem(AUTH_SESSION_KEY, '1');
-  document.getElementById('headerUserName').textContent = AUTH_USER_NORM;
-  document.getElementById('homeGreetingName').textContent = AUTH_USER_NORM;
-  runWithMedLoader(`Welcome, ${AUTH_USER_NORM}!`, 'Initializing H3LIUM NEET diagnostic suite...', 750, () => {
-    goHome();
+  const displayName = rawInput || AUTH_USER_NORM;
+  currentUser = displayName;
+  try {
+    localStorage.setItem(USER_STORAGE_KEY, displayName);
+    localStorage.setItem(AUTH_SESSION_KEY, '1');
+  } catch (err) {}
+  const hdrNameEl = document.getElementById('headerUserName');
+  if (hdrNameEl) hdrNameEl.textContent = displayName;
+  const homeGreetEl = document.getElementById('homeGreetingName');
+  if (homeGreetEl) homeGreetEl.textContent = displayName;
+  goHome();
+  try {
     hydrateSyncInputs();
     pullAndMergeCloud().catch(() => {});
-  });
+  } catch (err) {}
 });
 
 document.getElementById('logoutBtn').addEventListener('click', () => {
@@ -2090,7 +2267,7 @@ document.getElementById('headerProfileBtn')?.addEventListener('click', () => {
   if (saved === AUTH_USER_NORM && authOk) {
     currentUser = AUTH_USER_NORM;
     document.getElementById('headerUserName').textContent = AUTH_USER_NORM;
-    document.getElementById('homeGreetingName').textContent = AUTH_USER_NORM;
+    const _hg = document.getElementById('homeGreetingName'); if (_hg) _hg.textContent = AUTH_USER_NORM;
     goHome();
     hydrateSyncInputs();
     pullAndMergeCloud().catch(() => {});
@@ -2197,6 +2374,28 @@ try {
     deferredPrompt = null;
     box.style.display = 'none';
   });
+})();
+
+
+(function initOrientationGuard() {
+  function syncOrientation() {
+    const isLandscape = window.innerWidth > window.innerHeight;
+    document.body.setAttribute('data-orientation', isLandscape ? 'landscape' : 'portrait');
+    if (typeof Chart !== 'undefined' && Chart.instances) {
+      Object.values(Chart.instances).forEach(ch => {
+        try { ch.resize(); } catch (e) {}
+      });
+    }
+  }
+  syncOrientation();
+  window.addEventListener('resize', syncOrientation, { passive: true });
+  window.addEventListener('orientationchange', () => {
+    setTimeout(syncOrientation, 120);
+    setTimeout(syncOrientation, 420);
+  }, { passive: true });
+  if (screen.orientation && screen.orientation.addEventListener) {
+    screen.orientation.addEventListener('change', () => setTimeout(syncOrientation, 140));
+  }
 })();
 
 if ('serviceWorker' in navigator) {

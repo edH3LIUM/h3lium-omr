@@ -394,13 +394,16 @@
       <div class="stat-card"><div class="stat-lbl">Best Score</div><div class="stat-val" id="homeBestScore" style="color:#fbbf24;">—</div></div>
     </div>
 
-    <div class="card" id="cloudSyncCard">
+    <div class="card" id="cloudSyncCard" style="display:none; border-color:rgba(52,211,153,0.45);">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <div class="card-title" style="margin:0;">☁️ Single-User Cloud Sync (JSONBin)</div>
-        <span id="syncBadge" class="pill pill-skip">Local Only</span>
+        <div class="card-title" style="margin:0;">🔐 Hidden Cloud Sync Panel (JSONBin)</div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="syncBadge" class="pill pill-skip">Local Only</span>
+          <button type="button" class="btn btn-outline btn-sm" id="hideSyncCardBtn">Hide</button>
+        </div>
       </div>
       <div class="card-sub" style="margin-top:6px;">
-        Apne phone aur tab ke beech purane tests automatically sync karo. Logout karne par data delete nahi hoga.
+        Header par 5 baar tap karke khula hua panel. Ek baar Bin ID aur Master Key save karne ke baad yeh apne-आप lock/hide ho jayega.
       </div>
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-bottom:12px;">
         <div class="input-group" style="margin:0;">
@@ -413,9 +416,8 @@
         </div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-success btn-sm" id="saveSyncBtn">💾 Save &amp; Pull Now</button>
+        <button type="button" class="btn btn-success btn-sm" id="saveSyncBtn">💾 Save &amp; Lock Sync</button>
         <button type="button" class="btn btn-outline btn-sm" id="pushSyncBtn">⬆️ Push Local Data</button>
-        <button type="button" class="btn btn-danger btn-sm" id="clearSyncCredsBtn">Clear Sync Key</button>
       </div>
       <div id="syncStatusMsg" style="margin-top:10px; font-size:0.8rem; color:var(--muted);"></div>
     </div>
@@ -804,6 +806,7 @@ function runWithMedLoader(title, sub, ms, cb) {
 // NAVIGATION HELPERS
 function goHome() {
   refreshHomeStats();
+  setSyncCardVisible(false);
   setBottomNavActive('bnavHome');
   showPage('homePage');
 }
@@ -1303,6 +1306,37 @@ async function pullAndMergeCloud() {
   setSyncStatus(`Synced! ${merged.length} tests available across devices.`);
 }
 
+let headerTapCount = 0;
+let headerTapTimer = null;
+
+function setSyncCardVisible(visible) {
+  const card = document.getElementById('cloudSyncCard');
+  if (card) card.style.display = visible ? 'block' : 'none';
+}
+
+(function bindSecretHeaderUnlock() {
+  const header = document.getElementById('appHeader');
+  if (!header) return;
+  header.addEventListener('click', (e) => {
+    if (e.target && e.target.closest('button')) return;
+    headerTapCount += 1;
+    clearTimeout(headerTapTimer);
+    headerTapTimer = setTimeout(() => { headerTapCount = 0; }, 1800);
+    if (headerTapCount >= 5) {
+      headerTapCount = 0;
+      hydrateSyncInputs();
+      const card = document.getElementById('cloudSyncCard');
+      const nextState = !(card && card.style.display === 'block');
+      setSyncCardVisible(nextState);
+      if (nextState && card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  });
+})();
+
+document.getElementById('hideSyncCardBtn')?.addEventListener('click', () => {
+  setSyncCardVisible(false);
+});
+
 document.getElementById('saveSyncBtn')?.addEventListener('click', async () => {
   const binId = (document.getElementById('syncBinId').value || '').trim();
   const apiKey = (document.getElementById('syncApiKey').value || '').trim();
@@ -1313,6 +1347,7 @@ document.getElementById('saveSyncBtn')?.addEventListener('click', async () => {
   saveSyncCfg({ binId, apiKey });
   try {
     await pullAndMergeCloud();
+    setTimeout(() => setSyncCardVisible(false), 700);
   } catch (err) {
     setSyncStatus('Pull failed: ' + err.message, true);
   }
@@ -1323,10 +1358,6 @@ document.getElementById('pushSyncBtn')?.addEventListener('click', async () => {
   } catch (err) {
     setSyncStatus('Push failed: ' + err.message, true);
   }
-});
-document.getElementById('clearSyncCredsBtn')?.addEventListener('click', () => {
-  localStorage.removeItem(SYNC_CFG_KEY);
-  hydrateSyncInputs();
 });
 
 // INIT

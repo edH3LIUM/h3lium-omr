@@ -821,6 +821,27 @@
 
 <script>
 const DB_STORAGE_KEY = 'h3lium_omr_results_db_v2';
+const DELETED_IDS_STORAGE_KEY = 'h3lium_omr_deleted_ids_v1';
+
+function loadDeletedIds() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(DELETED_IDS_STORAGE_KEY) || '[]');
+    return Array.isArray(arr) ? arr.map(String) : [];
+  } catch { return []; }
+}
+function saveDeletedIds(ids) {
+  const uniq = Array.from(new Set((Array.isArray(ids) ? ids : []).map(String)));
+  localStorage.setItem(DELETED_IDS_STORAGE_KEY, JSON.stringify(uniq));
+  return uniq;
+}
+function addDeletedIds(ids) {
+  const curr = loadDeletedIds();
+  return saveDeletedIds([...curr, ...(Array.isArray(ids) ? ids : [ids])]);
+}
+function clearDeletedIdsForActive(ids) {
+  const removeSet = new Set((Array.isArray(ids) ? ids : [ids]).map(String));
+  return saveDeletedIds(loadDeletedIds().filter(id => !removeSet.has(id)));
+}
 const USER_STORAGE_KEY = 'h3lium_omr_user_v2';
 
 const VIVAAN_SAMPLE_KEY = {
@@ -916,6 +937,7 @@ function openAnalysisTab() {
   runWithMedLoader('Loading Analysis...', 'Fetching all checked tests...', 450, () => {
     renderAnalysisTable();
     showPage('analysisPage');
+    pullAndMergeCloud().catch(() => {});
   });
 }
 function openGraphsTab() {
@@ -923,6 +945,7 @@ function openGraphsTab() {
   runWithMedLoader('Generating Graphs...', 'Plotting score trends & subject diagnostics...', 550, () => {
     showPage('graphsPage');
     renderGraphsDashboard();
+    pullAndMergeCloud().then(() => renderGraphsDashboard()).catch(() => {});
   });
 }
 function openSubjectOmr(pageId) {
@@ -1246,6 +1269,7 @@ function updateOmrCounts() {
 document.getElementById('submitFinalOmrBtn').addEventListener('click', () => {
   runWithMedLoader(`Evaluating "${activeTestName}"`, 'Analyzing Physics, Chemistry & Biology pulses...', 1200, () => {
     const rec = buildRecord();
+    clearDeletedIdsForActive([rec.id]);
     const db = loadDb(); db.unshift(rec); saveDb(db);
     pushDbToCloud(db).catch(err => setSyncStatus('Saved locally; cloud push failed: ' + err.message, true));
     displayRecord(rec);
@@ -1393,14 +1417,40 @@ function renderAnalysisTable() {
     tr.querySelector(`[data-v="${rec.id}"]`).addEventListener('click', () => {
       runWithMedLoader('Loading Report...', `Opening "${rec.testName}"...`, 400, () => { displayRecord(rec); showPage('resultsPage'); });
     });
-    tr.querySelector(`[data-d="${rec.id}"]`).addEventListener('click', () => {
-      if (confirm(`Delete "${rec.testName}"?`)) { saveDb(loadDb().filter(x => x.id !== rec.id)); renderAnalysisTable(); }
+    tr.querySelector(`[data-d="${rec.id}"]`).addEventListener('click', async () => {
+      if (confirm(`Delete "${rec.testName}" permanently from app & JSONBin?`)) {
+        const updated = loadDb().filter(x => String(x.id) !== String(rec.id));
+        addDeletedIds([rec.id]);
+        saveDb(updated);
+        refreshHomeStats();
+        renderAnalysisTable();
+        try {
+          await pushDbToCloud(updated);
+          setSyncStatus(`Deleted "${rec.testName}" from local & JSONBin.`);
+        } catch (err) {
+          setSyncStatus('Deleted locally; JSONBin delete failed: ' + err.message, true);
+        }
+      }
     });
     tbody.appendChild(tr);
   });
 }
 
-document.getElementById('clearDbBtn').addEventListener('click', () => { if (confirm('Delete all checked tests?')) { saveDb([]); renderAnalysisTable(); } });
+document.getElementById('clearDbBtn').addEventListener('click', async () => {
+  if (confirm('Delete ALL checked tests permanently from app & JSONBin?')) {
+    const existing = loadDb();
+    addDeletedIds(existing.map(x => x.id));
+    saveDb([]);
+    refreshHomeStats();
+    renderAnalysisTable();
+    try {
+      await pushDbToCloud([]);
+      setSyncStatus('All tests deleted from local & JSONBin.');
+    } catch (err) {
+      setSyncStatus('Cleared locally; JSONBin clear failed: ' + err.message, true);
+    }
+  }
+});
 
 // GRAPHS TAB
 function renderGraphsDashboard() {
@@ -1493,10 +1543,15 @@ function hydrateSyncInputs() {
   if (keyEl) keyEl.value = cfg.apiKey || '';
   setSyncStatus(cfg.binId && cfg.apiKey ? 'Sync key saved. Ready to auto-sync.' : 'Local storage active. Add Bin ID + Key for multi-device sync.');
 }
-function mergeRecords(localDb, remoteDb) {
+function mergeRecords(localDb, remoteDb, deletedIds = null) {
+  const tombstones = new Set((deletedIds || loadDeletedIds()).map(String));
   const map = new Map();
-  (Array.isArray(remoteDb) ? remoteDb : []).forEach(r => { if (r && r.id) map.set(r.id, r); });
-  (Array.isArray(localDb) ? localDb : []).forEach(r => { if (r && r.id) map.set(r.id, r); });
+  (Array.isArray(remoteDb) ? remoteDb : []).forEach(r => {
+    if (r && r.id && !tombstones.has(String(r.id))) map.set(String(r.id), r);
+  });
+  (Array.isArray(localDb) ? localDb : []).forEach(r => {
+    if (r && r.id && !tombstones.has(String(r.id))) map.set(String(r.id), r);
+  });
   return Array.from(map.values()).sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
 }
 async function pushDbToCloud(records) {
@@ -1508,7 +1563,12 @@ async function pushDbToCloud(records) {
       'Content-Type': 'application/json',
       'X-Master-Key': cfg.apiKey
     },
-    body: JSON.stringify({ owner: currentUser || 'H3LIUM', updatedAt: new Date().toISOString(), records })
+    body: JSON.stringify({
+      owner: currentUser || 'H3LIUM',
+      updatedAt: new Date().toISOString(),
+      records,
+      deletedIds: loadDeletedIds()
+    })
   });
   if (!resp.ok) throw new Error('HTTP ' + resp.status);
   setSyncStatus(`Auto-pushed ${records.length} tests to cloud (${new Date().toLocaleTimeString()}).`);
@@ -1522,9 +1582,18 @@ async function pullAndMergeCloud() {
   });
   if (!resp.ok) throw new Error('HTTP ' + resp.status);
   const json = await resp.json();
-  const remoteRecords = (json && json.record && Array.isArray(json.record.records)) ? json.record.records : [];
-  const merged = mergeRecords(loadDb(), remoteRecords);
+  const recObj = (json && json.record && typeof json.record === 'object') ? json.record : {};
+  const remoteRecords = Array.isArray(recObj.records) ? recObj.records : [];
+  const remoteDeletedIds = Array.isArray(recObj.deletedIds) ? recObj.deletedIds : [];
+  const combinedDeleted = saveDeletedIds([...loadDeletedIds(), ...remoteDeletedIds]);
+  const merged = mergeRecords(loadDb(), remoteRecords, combinedDeleted);
   saveDb(merged);
+  const remoteIds = new Set(remoteRecords.map(r => String(r && r.id)));
+  const remainingTombstones = combinedDeleted.filter(id => remoteIds.has(String(id)));
+  saveDeletedIds(remainingTombstones);
+  if (remainingTombstones.length > 0) {
+    await pushDbToCloud(merged);
+  }
   refreshHomeStats();
   renderAnalysisTable();
   setSyncStatus(`Synced! ${merged.length} tests available across devices.`);
@@ -1581,6 +1650,13 @@ document.getElementById('pushSyncBtn')?.addEventListener('click', async () => {
     await pushDbToCloud(loadDb());
   } catch (err) {
     setSyncStatus('Push failed: ' + err.message, true);
+  }
+});
+
+// Auto-sync across devices when tab/app becomes active
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && currentUser) {
+    pullAndMergeCloud().catch(() => {});
   }
 });
 

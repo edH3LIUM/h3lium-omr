@@ -889,13 +889,13 @@
     border: 1px solid rgba(59,130,246,0.3);
   }
   .drawer-backdrop {
-    position: fixed; inset: 0; z-index: 120;
+    position: fixed; inset: 0; z-index: 9990;
     background: rgba(2, 6, 23, 0.62); backdrop-filter: blur(4px);
     opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
   }
   .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
   .side-drawer {
-    position: fixed; top: 0; left: 0; bottom: 0; z-index: 130;
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 9999;
     width: min(290px, 82vw);
     background: var(--card); border-right: 1px solid var(--card-border);
     box-shadow: 18px 0 48px rgba(0,0,0,0.45);
@@ -938,38 +938,35 @@
 
   /* Lock Home Screen Scroll (no bounce/extra blank area) */
   body.home-locked {
-    overflow: hidden !important;
-    height: 100dvh;
-    padding-bottom: 0 !important;
+    overflow-x: clip;
+    min-height: 100dvh;
   }
   body.home-locked .container {
-    height: calc(100dvh - 66px - 74px - env(safe-area-inset-bottom, 0px));
+    min-height: calc(100dvh - 66px - 74px - env(safe-area-inset-bottom, 0px));
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
     padding-top: 10px;
-    padding-bottom: 10px;
-    overflow: hidden;
+    padding-bottom: 84px;
+    overflow: visible;
   }
   body.home-locked #homePage {
     min-height: 0 !important;
-    height: 100%;
     display: flex !important;
     flex-direction: column;
-    justify-content: space-between;
     gap: 10px;
   }
   body.home-locked #homePage .home-hero {
-    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    padding: 20px 16px;
     margin-bottom: 0;
     background:
       radial-gradient(circle at 50% 0%, rgba(16,185,129,0.22), transparent 62%),
       linear-gradient(145deg, rgba(16,185,129,0.14), rgba(59,130,246,0.14));
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 16px 36px rgba(0,0,0,0.25);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 12px 28px rgba(0,0,0,0.18);
   }
   body.home-locked #homePage .home-stats-grid .stat-card {
     border-top: 3px solid var(--accent);
@@ -2751,16 +2748,16 @@ try {
 function closeSideDrawer() {
   const dr = document.getElementById('sideDrawer');
   const bd = document.getElementById('drawerBackdrop');
-  if (dr) dr.classList.remove('open');
-  if (bd) bd.classList.remove('open');
+  if (dr) { dr.classList.remove('open'); dr.style.transform = 'translateX(104%)'; }
+  if (bd) { bd.classList.remove('open'); bd.style.opacity = '0'; bd.style.pointerEvents = 'none'; }
 }
 function openSideDrawer() {
   const dr = document.getElementById('sideDrawer');
   const bd = document.getElementById('drawerBackdrop');
   const lbl = document.getElementById('drawerUserLabel');
   if (lbl) lbl.textContent = currentUser || 'Candidate Suite';
-  if (dr) dr.classList.add('open');
-  if (bd) bd.classList.add('open');
+  if (bd) { bd.classList.add('open'); bd.style.opacity = '1'; bd.style.pointerEvents = 'auto'; }
+  if (dr) { dr.classList.add('open'); dr.style.transform = 'translateX(0)'; }
 }
 
 (function bindDrawerControls() {
@@ -2770,7 +2767,14 @@ function openSideDrawer() {
     const backdrop = document.getElementById('drawerBackdrop');
     if (openBtn && !openBtn.dataset.wired) {
       openBtn.dataset.wired = '1';
-      openBtn.addEventListener('click', (e) => { e.stopPropagation(); openSideDrawer(); });
+      openBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); openSideDrawer(); });
+    }
+    if (!document.body.dataset.drawerDelegated) {
+      document.body.dataset.drawerDelegated = '1';
+      document.addEventListener('click', (e) => {
+        const trigger = e.target && e.target.closest && e.target.closest('#menuDrawerBtn');
+        if (trigger) { e.preventDefault(); e.stopPropagation(); openSideDrawer(); }
+      });
     }
     if (closeBtn && !closeBtn.dataset.wired) {
       closeBtn.dataset.wired = '1';

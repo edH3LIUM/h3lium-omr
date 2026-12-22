@@ -300,14 +300,53 @@
   .med-sub { font-size: 0.88rem; color: var(--muted); max-width: 340px; margin-bottom: 16px; }
   .med-bar-wrap { width: 100%; max-width: 300px; }
 
+  .pdf-subject-sections { display: none; }
+  .pdf-sec-box {
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+  }
+  .pdf-sec-phy { background: #f5f7ff; border-color: #c7d2fe; }
+  .pdf-sec-chem { background: #fdf4ff; border-color: #f5d0fe; }
+  .pdf-sec-bio { background: #f0fdf4; border-color: #bbf7d0; }
+  .pdf-sec-head {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid rgba(15,23,42,0.12);
+  }
+  .pdf-sec-title { font-size: 1.05rem; font-weight: 800; color: #0f172a; }
+  .pdf-sec-meta { font-size: 0.82rem; font-weight: 600; color: #334155; }
+  .pdf-q-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+  }
+  .pdf-q-card {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 7px 9px; font-size: 0.78rem; color: #0f172a;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    break-inside: avoid;
+  }
+  .pdf-q-ok { border-color: #86efac; background: #f7fee7; }
+  .pdf-q-bad { border-color: #fca5a5; background: #fef2f2; }
+  .pdf-q-skip { border-color: #cbd5e1; background: #f8fafc; }
+
   @media print {
-    body { background: #fff !important; color: #000 !important; padding: 0; }
+    body { background: #ffffff !important; color: #0f172a !important; padding: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .header, .bottom-nav, .no-print, .orb, .login-bg, .med-loader-overlay { display: none !important; }
-    .card, .stat-card, .chart-card { background: #fff !important; border: 1px solid #ccc !important; box-shadow: none !important; color: #000 !important; break-inside: avoid; }
-    th { background: #f1f5f9 !important; color: #000 !important; }
-    td, th { border-bottom: 1px solid #ddd !important; color: #000 !important; }
-    .stat-val { color: #000 !important; }
-    .table-wrap { max-height: none !important; overflow: visible !important; }
+    .container { max-width: 100% !important; padding: 8px 10px !important; }
+    .card { background: #ffffff !important; border: 1.5px solid #cbd5e1 !important; box-shadow: none !important; color: #0f172a !important; border-radius: 16px !important; }
+    .stat-card { background: #f8fafc !important; border: 1.5px solid #cbd5e1 !important; box-shadow: none !important; color: #0f172a !important; break-inside: avoid; }
+    .chart-card { background: #ffffff !important; border: 1.5px solid #cbd5e1 !important; box-shadow: none !important; color: #0f172a !important; break-inside: avoid; }
+    .result-screen-q-block { display: none !important; }
+    .pdf-subject-sections { display: block !important; margin-top: 16px; }
+    .pdf-sec-box { page-break-before: always; break-before: page; page-break-inside: avoid; break-inside: avoid; }
+    .pdf-sec-box:first-child { page-break-before: auto; break-before: auto; }
+    th { background: #eef2ff !important; color: #0f172a !important; }
+    td, th { border-bottom: 1px solid #cbd5e1 !important; color: #0f172a !important; }
+    .stat-val { color: #0f172a !important; }
+    .pill-ok { background: #dcfce7 !important; color: #166534 !important; border: 1px solid #86efac; }
+    .pill-bad { background: #fee2e2 !important; color: #991b1b !important; border: 1px solid #fca5a5; }
+    .pill-skip { background: #f1f5f9 !important; color: #334155 !important; border: 1px solid #cbd5e1; }
   }
 </style>
 </head>
@@ -446,9 +485,41 @@
       <div class="card-sub">Enter the test name and date so your result is saved properly in your Analysis &amp; Graphs.</div>
       <form id="testInfoForm">
         <div class="input-group">
-          <label for="testNameInput">Test Name</label>
-          <input type="text" id="testNameInput" placeholder="e.g., VIVAAN ASCEND 6.0 - Code A" required autocomplete="off">
+          <label for="instituteSelect">Institute</label>
+          <select id="instituteSelect" style="width:100%; background:#0b1220; color:#fff; border:1.5px solid #334155; border-radius:12px; padding:12px 14px; font-size:0.95rem; outline:none;">
+            <option value="">-- Select Institute --</option>
+            <option value="__custom__">+ Enter Custom Institute Name</option>
+          </select>
         </div>
+        <div id="customInstituteBox" style="display:none; margin-bottom:14px; padding:12px; border-radius:12px; background:#0b1220; border:1px solid #334155;">
+          <label for="customInstituteInput" style="display:block; font-size:0.8rem; color:#cbd5e1; margin-bottom:6px;">Custom Institute Name</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="customInstituteInput" placeholder="e.g., Allen / Aakash / PW" autocomplete="off" style="flex:1; background:#111827; color:#fff; border:1px solid #475569; border-radius:10px; padding:10px 12px;">
+            <button type="button" class="btn btn-sm btn-success" id="saveInstituteBtn">Save</button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="testNameSelect">Test Name</label>
+          <select id="testNameSelect" style="width:100%; background:#0b1220; color:#fff; border:1.5px solid #334155; border-radius:12px; padding:12px 14px; font-size:0.95rem; outline:none;">
+            <option value="">-- Select Test Name --</option>
+            <option value="__custom__">+ Enter Custom Test Name</option>
+          </select>
+        </div>
+        <div id="customTestNameBox" style="display:none; margin-bottom:14px; padding:12px; border-radius:12px; background:#0b1220; border:1px solid #334155;">
+          <label for="customTestNameInput" style="display:block; font-size:0.8rem; color:#cbd5e1; margin-bottom:6px;">Custom Test Name</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="customTestNameInput" placeholder="e.g., ASCEND 6.0 - Code A" autocomplete="off" style="flex:1; background:#111827; color:#fff; border:1px solid #475569; border-radius:10px; padding:10px 12px;">
+            <button type="button" class="btn btn-sm btn-success" id="saveTestNameBtn">Save</button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="testNumberInput">Test Number</label>
+          <input type="text" id="testNumberInput" placeholder="e.g., 01 or 02" autocomplete="off">
+          <div id="testNumberPreview" style="margin-top:6px; font-size:0.82rem; color:#34d399; font-weight:600;"></div>
+        </div>
+
         <div class="input-group">
           <label for="testDateInput">Test Date</label>
           <input type="date" id="testDateInput" required>
@@ -588,9 +659,7 @@
     <div class="top-nav-bar no-print">
       <button class="btn btn-outline" onclick="goHome()">🏠 Go to Home</button>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-purple btn-sm" id="downloadCsvBtn">📥 CSV</button>
-        <button class="btn btn-success btn-sm" id="downloadHtmlBtn">📄 HTML</button>
-        <button class="btn btn-sm" onclick="window.print()">🖨️ PDF</button>
+        <button class="btn btn-success btn-sm" onclick="window.print()">📄 Download as PDF</button>
       </div>
     </div>
     <div class="card">
@@ -611,22 +680,25 @@
           <tbody id="subjectTableBody"></tbody>
         </table>
       </div>
-      <div style="font-weight:700; margin-top:20px; margin-bottom:6px;">Question-Wise Analysis (1–180)</div>
-      <div class="filter-bar no-print">
-        <button class="tab active" data-filter="all">All</button>
-        <button class="tab" data-filter="correct">Correct</button>
-        <button class="tab" data-filter="incorrect">Incorrect</button>
-        <button class="tab" data-filter="skipped">Skipped</button>
-        <button class="tab" data-filter="phy">Physics</button>
-        <button class="tab" data-filter="chem">Chemistry</button>
-        <button class="tab" data-filter="bio">Biology</button>
+      <div class="result-screen-q-block">
+        <div style="font-weight:700; margin-top:20px; margin-bottom:6px;">Question-Wise Analysis (1–180)</div>
+        <div class="filter-bar no-print">
+          <button class="tab active" data-filter="all">All</button>
+          <button class="tab" data-filter="correct">Correct</button>
+          <button class="tab" data-filter="incorrect">Incorrect</button>
+          <button class="tab" data-filter="skipped">Skipped</button>
+          <button class="tab" data-filter="phy">Physics</button>
+          <button class="tab" data-filter="chem">Chemistry</button>
+          <button class="tab" data-filter="bio">Biology</button>
+        </div>
+        <div class="table-wrap" style="max-height:420px; overflow-y:auto;">
+          <table>
+            <thead><tr><th>Q. No.</th><th>Subject</th><th>Your Answer</th><th>Correct Key</th><th>Status</th><th>Marks</th></tr></thead>
+            <tbody id="qWiseBody"></tbody>
+          </table>
+        </div>
       </div>
-      <div class="table-wrap" style="max-height:420px; overflow-y:auto;">
-        <table>
-          <thead><tr><th>Q. No.</th><th>Subject</th><th>Your Answer</th><th>Correct Key</th><th>Status</th><th>Marks</th></tr></thead>
-          <tbody id="qWiseBody"></tbody>
-        </table>
-      </div>
+      <div class="pdf-subject-sections" id="pdfSubjectSections"></div>
     </div>
   </div>
 
@@ -636,7 +708,6 @@
       <div class="card-title" style="margin:0;">📋 All Checked Tests Report</div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-outline btn-sm" onclick="goHome()">🏠 Go to Home</button>
-        <button class="btn btn-purple btn-sm" id="downloadAnalyticsCsvBtn">📥 Export CSV</button>
         <button class="btn btn-danger btn-sm" id="clearDbBtn">Clear All</button>
       </div>
     </div>
@@ -660,8 +731,7 @@
       <div class="card-title" style="margin:0;">📈 Performance Graphs &amp; Insights</div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-outline btn-sm" onclick="goHome()">🏠 Go to Home</button>
-        <button class="btn btn-teal btn-sm" id="downloadGraphsHtmlBtn">📄 Download Full HTML</button>
-        <button class="btn btn-sm" onclick="window.print()">🖨️ Print / PDF</button>
+        <button class="btn btn-success btn-sm" onclick="window.print()">📄 Download as PDF</button>
       </div>
     </div>
 
@@ -684,19 +754,27 @@
 
       <div class="charts-grid">
         <div class="chart-card">
-          <h3>Total Score Trend (/720) <button class="btn btn-outline btn-sm no-print" onclick="downloadChartPng('scoreTrendChart', 'NEET_Score_Trend')">PNG</button></h3>
+          <h3>Total Score Trend (/720)</h3>
           <div class="chart-wrap"><canvas id="scoreTrendChart"></canvas></div>
         </div>
         <div class="chart-card">
-          <h3>Subject-Wise Trend <button class="btn btn-outline btn-sm no-print" onclick="downloadChartPng('subjectTrendChart', 'NEET_Subject_Trend')">PNG</button></h3>
-          <div class="chart-wrap"><canvas id="subjectTrendChart"></canvas></div>
+          <h3>Physics Trend (/180)</h3>
+          <div class="chart-wrap"><canvas id="phyTrendChart"></canvas></div>
         </div>
         <div class="chart-card">
-          <h3>Average Subject Marks <button class="btn btn-outline btn-sm no-print" onclick="downloadChartPng('subjectAvgBarChart', 'NEET_Subject_Avg')">PNG</button></h3>
+          <h3>Chemistry Trend (/180)</h3>
+          <div class="chart-wrap"><canvas id="chemTrendChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Biology Trend (/360)</h3>
+          <div class="chart-wrap"><canvas id="bioTrendChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Average Subject Marks</h3>
           <div class="chart-wrap"><canvas id="subjectAvgBarChart"></canvas></div>
         </div>
         <div class="chart-card">
-          <h3>Overall C / I / S Breakdown <button class="btn btn-outline btn-sm no-print" onclick="downloadChartPng('accuracyDoughnutChart', 'NEET_Breakdown')">PNG</button></h3>
+          <h3>Overall C / I / S Breakdown</h3>
           <div class="chart-wrap"><canvas id="accuracyDoughnutChart"></canvas></div>
         </div>
       </div>
@@ -899,7 +977,15 @@ function refreshHomeStats() {
 // START CHECK OMR FLOW
 document.getElementById('startCheckOmrBtn').addEventListener('click', () => {
   answerKey = {}; userOmr = {}; uploadedFile = null;
-  document.getElementById('testNameInput').value = '';
+  hydrateTestMetaDropdowns();
+  document.getElementById('instituteSelect').value = '';
+  document.getElementById('testNameSelect').value = '';
+  document.getElementById('customInstituteBox').style.display = 'none';
+  document.getElementById('customTestNameBox').style.display = 'none';
+  document.getElementById('customInstituteInput').value = '';
+  document.getElementById('customTestNameInput').value = '';
+  document.getElementById('testNumberInput').value = '';
+  document.getElementById('testNumberPreview').textContent = '';
   document.getElementById('testDateInput').value = new Date().toISOString().slice(0, 10);
   document.getElementById('keyPreview').style.display = 'none';
   document.getElementById('uploadAndScanBtn').disabled = true;
@@ -908,11 +994,92 @@ document.getElementById('startCheckOmrBtn').addEventListener('click', () => {
 });
 
 // STEP 1 -> STEP 2
+const INST_STORAGE_KEY = 'h3lium_omr_institutes_v1';
+const TEST_NAMES_STORAGE_KEY = 'h3lium_omr_test_names_v1';
+
+function loadSavedList(key) {
+  try {
+    const arr = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch { return []; }
+}
+function saveToList(key, val) {
+  const clean = (val || '').trim();
+  if (!clean) return [];
+  const list = loadSavedList(key);
+  if (!list.some(x => x.toLowerCase() === clean.toLowerCase())) {
+    list.unshift(clean);
+    localStorage.setItem(key, JSON.stringify(list));
+  }
+  return list;
+}
+function hydrateTestMetaDropdowns(selectInst = '', selectTest = '') {
+  const instSel = document.getElementById('instituteSelect');
+  const testSel = document.getElementById('testNameSelect');
+  const insts = loadSavedList(INST_STORAGE_KEY);
+  const tests = loadSavedList(TEST_NAMES_STORAGE_KEY);
+
+  instSel.innerHTML = '<option value="">-- Select Institute --</option>' +
+    insts.map(i => `<option value="${i.replace(/"/g,'&quot;')}">${i}</option>`).join('') +
+    '<option value="__custom__">+ Enter Custom Institute Name</option>';
+
+  testSel.innerHTML = '<option value="">-- Select Test Name --</option>' +
+    tests.map(t => `<option value="${t.replace(/"/g,'&quot;')}">${t}</option>`).join('') +
+    '<option value="__custom__">+ Enter Custom Test Name</option>';
+
+  if (selectInst) instSel.value = selectInst;
+  if (selectTest) testSel.value = selectTest;
+}
+
+document.getElementById('instituteSelect').addEventListener('change', (e) => {
+  document.getElementById('customInstituteBox').style.display = e.target.value === '__custom__' ? 'block' : 'none';
+});
+document.getElementById('testNameSelect').addEventListener('change', (e) => {
+  document.getElementById('customTestNameBox').style.display = e.target.value === '__custom__' ? 'block' : 'none';
+});
+document.getElementById('saveInstituteBtn').addEventListener('click', () => {
+  const val = document.getElementById('customInstituteInput').value.trim();
+  if (!val) return;
+  saveToList(INST_STORAGE_KEY, val);
+  hydrateTestMetaDropdowns(val, document.getElementById('testNameSelect').value);
+  document.getElementById('customInstituteBox').style.display = 'none';
+  document.getElementById('customInstituteInput').value = '';
+});
+document.getElementById('saveTestNameBtn').addEventListener('click', () => {
+  const val = document.getElementById('customTestNameInput').value.trim();
+  if (!val) return;
+  saveToList(TEST_NAMES_STORAGE_KEY, val);
+  hydrateTestMetaDropdowns(document.getElementById('instituteSelect').value, val);
+  document.getElementById('customTestNameBox').style.display = 'none';
+  document.getElementById('customTestNameInput').value = '';
+});
+document.getElementById('testNumberInput').addEventListener('input', (e) => {
+  const raw = e.target.value.trim();
+  const num = parseInt(raw, 10);
+  const prev = document.getElementById('testNumberPreview');
+  prev.textContent = (!raw || Number.isNaN(num)) ? '' : `Test ${num}`;
+});
+
 document.getElementById('testInfoForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  activeTestName = document.getElementById('testNameInput').value.trim();
+  let inst = document.getElementById('instituteSelect').value;
+  if (inst === '__custom__') {
+    inst = document.getElementById('customInstituteInput').value.trim();
+    if (inst) saveToList(INST_STORAGE_KEY, inst);
+  }
+  let tName = document.getElementById('testNameSelect').value;
+  if (tName === '__custom__') {
+    tName = document.getElementById('customTestNameInput').value.trim();
+    if (tName) saveToList(TEST_NAMES_STORAGE_KEY, tName);
+  }
+  const rawNum = document.getElementById('testNumberInput').value.trim();
+  const parsedNum = parseInt(rawNum, 10);
+  const testLabel = (!rawNum || Number.isNaN(parsedNum)) ? '' : `Test ${parsedNum}`;
+
+  const parts = [inst, tName, testLabel].filter(Boolean);
+  activeTestName = parts.join(' - ') || 'NEET Test';
   activeTestDate = document.getElementById('testDateInput').value;
-  if (!activeTestName || !activeTestDate) return;
+  if (!activeTestDate) return;
   document.getElementById('step2TestLabel').textContent = `${activeTestName} (${activeTestDate})`;
   showPage('uploadKeyPage');
 });
@@ -1102,6 +1269,38 @@ function displayRecord(rec) {
   currentFilter = 'all';
   document.querySelectorAll('.filter-bar .tab').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
   renderQWiseTable();
+  renderPdfSegmentedSections(rec);
+}
+
+function renderPdfSegmentedSections(rec) {
+  const wrap = document.getElementById('pdfSubjectSections');
+  if (!wrap || !rec || !Array.isArray(rec.details)) return;
+  const groups = [
+    { key: 'Physics', code: 'phy', icon: '⚡', range: 'Q1 – Q45', cls: 'pdf-sec-phy', maxMarks: 180 },
+    { key: 'Chemistry', code: 'chem', icon: '🧪', range: 'Q46 – Q90', cls: 'pdf-sec-chem', maxMarks: 180 },
+    { key: 'Biology', code: 'bio', icon: '🧬', range: 'Q91 – Q180', cls: 'pdf-sec-bio', maxMarks: 360 }
+  ];
+  wrap.innerHTML = groups.map(g => {
+    const st = (rec.subStats && rec.subStats[g.key]) || { c: 0, i: 0, s: 0 };
+    const marks = subMarks(st);
+    const items = rec.details.filter(r => r.code === g.code).map(r => {
+      const stateCls = r.status === 'correct' ? 'pdf-q-ok' : (r.status === 'incorrect' ? 'pdf-q-bad' : 'pdf-q-skip');
+      const badge = r.status === 'correct' ? '✓ +4' : (r.status === 'incorrect' ? '✕ −1' : '— 0');
+      const ansTxt = r.ans ? `(${r.ans})` : '—';
+      const keyTxt = r.key ? `(${r.key})` : '—';
+      return `<div class="pdf-q-card ${stateCls}">
+        <span><strong>Q${r.q}</strong> • You ${ansTxt} / Key ${keyTxt}</span>
+        <span style="font-weight:800;">${badge}</span>
+      </div>`;
+    }).join('');
+    return `<div class="pdf-sec-box ${g.cls}">
+      <div class="pdf-sec-head">
+        <div class="pdf-sec-title">${g.icon} ${g.key} (${g.range})</div>
+        <div class="pdf-sec-meta">Marks: <strong>${marks}/${g.maxMarks}</strong> • ✓ ${st.c} | ✕ ${st.i} | — ${st.s}</div>
+      </div>
+      <div class="pdf-q-grid">${items}</div>
+    </div>`;
+  }).join('');
 }
 
 function renderQWiseTable() {
@@ -1182,11 +1381,19 @@ function renderGraphsDashboard() {
   chartInstances.score = new Chart(document.getElementById('scoreTrendChart'), {
     type: 'line', data: { labels, datasets: [{ label: 'Total (/720)', data: scores, borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.18)', fill: true, tension: 0.35, pointRadius: 5 }] }, options: opts
   });
-  chartInstances.subTrend = new Chart(document.getElementById('subjectTrendChart'), {
+  chartInstances.phyTrend = new Chart(document.getElementById('phyTrendChart'), {
     type: 'line', data: { labels, datasets: [
-      { label: 'Physics (/180)', data: db.map(r=>subMarks(r.subStats.Physics)), borderColor: '#818cf8', tension: 0.3, pointRadius: 4 },
-      { label: 'Chemistry (/180)', data: db.map(r=>subMarks(r.subStats.Chemistry)), borderColor: '#f472b6', tension: 0.3, pointRadius: 4 },
-      { label: 'Biology (/360)', data: db.map(r=>subMarks(r.subStats.Biology)), borderColor: '#34d399', tension: 0.3, pointRadius: 4 }
+      { label: 'Physics (/180)', data: db.map(r=>subMarks(r.subStats.Physics)), borderColor: '#818cf8', backgroundColor: 'rgba(129,140,248,0.16)', fill: true, tension: 0.3, pointRadius: 4 }
+    ] }, options: opts
+  });
+  chartInstances.chemTrend = new Chart(document.getElementById('chemTrendChart'), {
+    type: 'line', data: { labels, datasets: [
+      { label: 'Chemistry (/180)', data: db.map(r=>subMarks(r.subStats.Chemistry)), borderColor: '#f472b6', backgroundColor: 'rgba(244,114,182,0.16)', fill: true, tension: 0.3, pointRadius: 4 }
+    ] }, options: opts
+  });
+  chartInstances.bioTrend = new Chart(document.getElementById('bioTrendChart'), {
+    type: 'line', data: { labels, datasets: [
+      { label: 'Biology (/360)', data: db.map(r=>subMarks(r.subStats.Biology)), borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.16)', fill: true, tension: 0.3, pointRadius: 4 }
     ] }, options: opts
   });
   chartInstances.subAvg = new Chart(document.getElementById('subjectAvgBarChart'), {
@@ -1196,44 +1403,6 @@ function renderGraphsDashboard() {
     type: 'doughnut', data: { labels: ['Correct','Incorrect','Skipped'], datasets: [{ data: [tC,tI,tS], backgroundColor: ['#10b981','#ef4444','#64748b'], borderColor: '#0b1220', borderWidth: 3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1' } } } }
   });
 }
-
-// DOWNLOADS
-window.downloadChartPng = (id, name) => {
-  const c = document.getElementById(id); if (!c) return;
-  const a = document.createElement('a'); a.href = c.toDataURL('image/png', 1.0);
-  a.download = `${name}_${new Date().toISOString().slice(0,10)}.png`; a.click();
-};
-document.getElementById('downloadAnalyticsCsvBtn').addEventListener('click', () => {
-  const db = loadDb(); if (!db.length) return;
-  let csv = 'Test Name,Date,Physics,Chemistry,Biology,Total (/720),Correct,Incorrect,Skipped,Accuracy\n';
-  db.forEach(r => { csv += `"${r.testName}","${r.date}",${subMarks(r.subStats.Physics)},${subMarks(r.subStats.Chemistry)},${subMarks(r.subStats.Biology)},${r.totalScore},${r.correct},${r.incorrect},${r.skipped},${r.accuracy}\n`; });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-  a.download = `H3LIUM_All_Tests_${new Date().toISOString().slice(0,10)}.csv`; a.click();
-});
-document.getElementById('downloadGraphsHtmlBtn').addEventListener('click', () => {
-  const db = loadDb(); if (!db.length) return;
-  const imgs = ['scoreTrendChart','subjectTrendChart','subjectAvgBarChart','accuracyDoughnutChart'].map(id => {
-    const c = document.getElementById(id); return c ? `<img src="${c.toDataURL('image/png')}" style="max-width:100%;margin:12px 0;border:1px solid #cbd5e1;border-radius:10px;">` : '';
-  }).join('');
-  const doc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>H3LIUM Graphs</title><style>body{font-family:system-ui,sans-serif;padding:24px;}</style></head><body><h1>H3LIUM OMR CHECKER — Progress Graphs</h1><p>Candidate: ${currentUser||'Student'}</p>${imgs}</body></html>`;
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([doc], { type: 'text/html;charset=utf-8;' }));
-  a.download = `H3LIUM_Graphs_${new Date().toISOString().slice(0,10)}.html`; a.click();
-});
-document.getElementById('downloadCsvBtn').addEventListener('click', () => {
-  if (!currentRecord) return;
-  let csv = `Test Name,${currentRecord.testName}\nDate,${currentRecord.date}\n\nQuestion,Subject,Your Answer,Correct Key,Status,Marks\n`;
-  currentRecord.details.forEach(r => { csv += `Q${r.q},${r.sub},${r.ans||'Skipped'},${r.key||'-'},${r.status.toUpperCase()},${r.marks}\n`; });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-  a.download = `${currentRecord.testName.replace(/[^a-z0-9]/gi,'_')}_Analysis.csv`; a.click();
-});
-document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
-  if (!currentRecord) return;
-  const qRows = currentRecord.details.map(r => `<tr><td>Q${r.q}</td><td>${r.sub}</td><td>${r.ans?'('+r.ans+')':'—'}</td><td>${r.key?'('+r.key+')':'—'}</td><td>${r.status.toUpperCase()}</td><td>${r.marks>0?'+4':r.marks}</td></tr>`).join('');
-  const doc = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${currentRecord.testName}</title><style>body{font-family:system-ui,sans-serif;padding:20px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:6px;text-align:center;}th{background:#f1f5f9;}</style></head><body><h1>${currentRecord.testName}</h1><p>Score: <b>${currentRecord.totalScore}/720</b> | Accuracy: ${currentRecord.accuracy}</p><table><tr><th>Q.No</th><th>Subject</th><th>Your</th><th>Key</th><th>Status</th><th>Marks</th></tr>${qRows}</table></body></html>`;
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([doc], { type: 'text/html;charset=utf-8;' }));
-  a.download = `${currentRecord.testName.replace(/[^a-z0-9]/gi,'_')}_Report.html`; a.click();
-});
-
 
 const SYNC_CFG_KEY = 'h3lium_omr_sync_cfg_v1';
 

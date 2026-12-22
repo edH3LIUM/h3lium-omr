@@ -601,6 +601,81 @@
     border-color: var(--card-border);
   }
 
+
+  .hdr-action-btn { display:inline-flex; align-items:center; gap:6px; padding:7px 11px; font-size:0.8rem; font-weight:700; white-space:nowrap; }
+  .user-chip-btn { cursor:pointer; transition:transform 0.15s ease, box-shadow 0.2s ease; gap:7px; padding:6px 12px; }
+  .user-chip-btn:hover { transform:translateY(-1px); box-shadow:0 0 0 2px rgba(52,211,153,0.25); }
+  .live-dot { width:8px; height:8px; border-radius:50%; background:var(--success); box-shadow:0 0 8px var(--success); display:inline-block; }
+  .chip-sep { opacity:0.5; }
+  #homePage .container, #homePage { min-height: calc(100vh - 150px); }
+  #homePage .home-hero { padding: 26px 18px; margin-bottom: 12px; }
+  #homePage .home-hero h2 { font-size: 1.65rem; margin-bottom: 14px; }
+  #homePage .hero-cta { padding: 13px 30px; font-size: 1rem; }
+  #homePage .home-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 0; }
+  #homePage .stat-card { padding: 11px 12px; }
+  #homePage .stat-val { font-size: 1.3rem; }
+  #homePage .neet-cd-strip { margin-bottom: 10px; padding: 9px 14px; }
+  @media (min-width: 720px) {
+    #homePage .home-stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+
+  /* Theme-aware Medical Loader */
+  .med-loader-overlay {
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    color: var(--text);
+  }
+  .ecg-box {
+    border: 1px solid color-mix(in srgb, var(--success) 45%, var(--card-border));
+    background: color-mix(in srgb, var(--card) 85%, var(--success) 15%);
+    box-shadow: 0 0 30px color-mix(in srgb, var(--success) 20%, transparent);
+  }
+  .ecg-line {
+    stroke: var(--success);
+    filter: drop-shadow(0 0 6px var(--success));
+  }
+  .med-badge { color: var(--success); }
+
+  /* 4 Distinct High-Contrast Themes */
+  body[data-theme="light"] {
+    --bg: #eef2f7; --card: #ffffff; --card-border: #cbd5e1;
+    --text: #0f172a; --muted: #475569; --primary: #2563eb; --primary-hover: #1d4ed8;
+    --accent: #0284c7; --success: #059669; --danger: #dc2626; --warning: #d97706; --purple: #7c3aed;
+  }
+  body[data-theme="vintage"] {
+    --bg: #e3d3b4; --card: #f6ecd7; --card-border: #9c7a4c;
+    --text: #2c1e12; --muted: #5c432b; --primary: #7c3f12; --primary-hover: #5e2e0c;
+    --accent: #9a3412; --success: #365314; --danger: #7f1d1d; --warning: #92400e; --purple: #581c87;
+  }
+  body[data-theme="vintage"] .login-bg {
+    background: radial-gradient(circle at 20% 20%, rgba(124,63,18,0.18), transparent 48%),
+                radial-gradient(circle at 80% 80%, rgba(54,83,20,0.16), transparent 48%),
+                repeating-linear-gradient(0deg, rgba(124,63,18,0.03) 0px, rgba(124,63,18,0.03) 1px, transparent 1px, transparent 26px),
+                #e3d3b4;
+  }
+  body[data-theme="vintage"] .home-hero,
+  body[data-theme="vintage"] .neet-cd-strip {
+    background: linear-gradient(135deg, rgba(124,63,18,0.14), rgba(146,64,14,0.12));
+    border-color: #9c7a4c;
+  }
+  body[data-theme="vintage"] .hero-cta,
+  body[data-theme="vintage"] .login-btn {
+    background: linear-gradient(135deg, #7c3f12, #92400e);
+  }
+  body[data-theme="royal"] {
+    --bg: #09061a; --card: #171038; --card-border: #3b2b7a;
+    --text: #f5f3ff; --muted: #c4b5fd; --primary: #a855f7; --primary-hover: #9333ea;
+    --accent: #38bdf8; --success: #2dd4bf; --danger: #fb7185; --warning: #facc15; --purple: #e879f9;
+  }
+  body[data-theme="royal"] .login-bg {
+    background: radial-gradient(circle at 20% 20%, rgba(168,85,247,0.28), transparent 48%),
+                radial-gradient(circle at 80% 80%, rgba(56,189,248,0.20), transparent 48%), #09061a;
+  }
+  body[data-theme="royal"] .home-hero,
+  body[data-theme="royal"] .neet-cd-strip {
+    background: linear-gradient(135deg, rgba(168,85,247,0.22), rgba(56,189,248,0.14));
+    border-color: rgba(192,132,252,0.45);
+  }
+
 </style>
 </head>
 <body>
@@ -629,7 +704,7 @@
     <div class="login-card">
       <div style="display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
         <div class="brand-pill" style="margin:0;">🩺 Ad-Free • NEET Aspirant Suite</div>
-        <button type="button" class="btn btn-outline btn-sm" id="loginThemeBtn">🎨 Theme</button>
+        <button type="button" class="btn btn-outline btn-sm" id="loginThemeBtn"><span id="loginThemeIcon">🌑</span> <span id="loginThemeLabel">Dark</span></button>
       </div>
       <div class="login-title">H3LIUM OMR CHECKER</div>
       <p class="login-sub">Step-by-Step OMR Evaluation, OCR Reader &amp; Subject Analytics</p>
@@ -661,11 +736,11 @@
 <div class="header" id="appHeader" style="display:none;">
   <div class="header-inner">
     <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-      <span class="user-chip" style="max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">👤 <span id="headerUserName">Student</span></span>
+      <button type="button" class="user-chip user-chip-btn" id="headerProfileBtn" title="Candidate Profile & Target"><span class="live-dot"></span><span>🧬 H3LIUM</span><span class="chip-sep">•</span><span id="headerUserName">Student</span></button>
     </div>
     <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
-      <button class="btn btn-danger btn-sm" id="logoutBtn" title="Logout" aria-label="Logout" style="padding:7px 10px; font-size:0.95rem;">⏻</button>
-      <button type="button" class="btn btn-outline btn-sm" id="themeBtn" title="Cycle Theme" aria-label="Cycle Theme" style="padding:7px 10px; font-size:0.95rem;"><span id="themeIcon">🌑</span></button>
+      <button class="btn btn-danger btn-sm hdr-action-btn" id="logoutBtn" title="Logout" aria-label="Logout"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Logout</span></button>
+      <button type="button" class="btn btn-outline btn-sm hdr-action-btn" id="themeBtn" title="Cycle Theme" aria-label="Cycle Theme"><span id="themeIcon">🌑</span><span id="themeLabel">Dark</span></button>
     </div>
   </div>
 </div>
@@ -690,17 +765,15 @@
       </div>
     </div>
     <div class="home-hero">
-      <div class="brand-pill">🎯 Ready for your next test?</div>
-      <h2>Welcome back, <span id="homeGreetingName">Doctor</span>!</h2>
-      <p>Check your 180-question NEET OMR sheet step by step — upload your answer key, review OCR, fill Physics, Chemistry &amp; Biology, and get instant detailed analytics.</p>
+      <h2>Welcome back</h2>
       <button class="hero-cta" id="startCheckOmrBtn">✅ Check My OMR</button>
     </div>
 
-    <div class="stats-grid">
-      <div class="stat-card"><div class="stat-lbl">Checked Tests</div><div class="stat-val" id="homeTotalTests" style="color:#22d3ee;">0</div></div>
-      <div class="stat-card"><div class="stat-lbl">Latest Score</div><div class="stat-val" id="homeLatestScore" style="color:#34d399;">—</div></div>
-      <div class="stat-card"><div class="stat-lbl">Average Score</div><div class="stat-val" id="homeAvgScore" style="color:#60a5fa;">—</div></div>
-      <div class="stat-card"><div class="stat-lbl">Best Score</div><div class="stat-val" id="homeBestScore" style="color:#fbbf24;">—</div></div>
+    <div class="stats-grid home-stats-grid">
+      <div class="stat-card"><div class="stat-lbl">Checked Tests</div><div class="stat-val" id="homeTotalTests" style="color:var(--accent);">0</div></div>
+      <div class="stat-card"><div class="stat-lbl">Latest Score</div><div class="stat-val" id="homeLatestScore" style="color:var(--success);">—</div></div>
+      <div class="stat-card"><div class="stat-lbl">Average Score</div><div class="stat-val" id="homeAvgScore" style="color:var(--primary);">—</div></div>
+      <div class="stat-card"><div class="stat-lbl">Best Score</div><div class="stat-val" id="homeBestScore" style="color:var(--warning);">—</div></div>
     </div>
 
     <div class="card" id="cloudSyncCard" style="display:none; border-color:rgba(52,211,153,0.45);">
@@ -729,13 +802,6 @@
         <button type="button" class="btn btn-outline btn-sm" id="pushSyncBtn">⬆️ Push Local Data</button>
       </div>
       <div id="syncStatusMsg" style="margin-top:10px; font-size:0.8rem; color:var(--muted);"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">How It Works</div>
-      <div class="card-sub" style="margin-bottom:0;">
-        1. Enter Test Name &amp; Date → 2. Upload Answer Key → 3. Verify OCR Key → 4. Fill Physics (1–45) → 5. Fill Chemistry (46–90) → 6. Fill Biology (91–180) → 7. Instant Result &amp; Auto-Save!
-      </div>
     </div>
   </div>
 
@@ -1941,9 +2007,7 @@ const THEME_CYCLE = [
   { id: 'dark', icon: '🌑', label: 'Dark' },
   { id: 'light', icon: '☀️', label: 'Light' },
   { id: 'vintage', icon: '📜', label: 'Vintage' },
-  { id: 'amoled', icon: '🖤', label: 'AMOLED' },
-  { id: 'clinical', icon: '🩺', label: 'Clinical Mint' },
-  { id: 'royal', icon: '👑', label: 'Royal Indigo' }
+  { id: 'royal', icon: '👑', label: 'Royal' }
 ];
 function applyTheme(themeName, save = true) {
   const valid = THEME_CYCLE.map(x => x.id);
@@ -1954,6 +2018,12 @@ function applyTheme(themeName, save = true) {
   const meta = THEME_CYCLE.find(x => x.id === t) || THEME_CYCLE[0];
   const iconEl = document.getElementById('themeIcon');
   if (iconEl) iconEl.textContent = meta.icon;
+  const lblEl = document.getElementById('themeLabel');
+  if (lblEl) lblEl.textContent = meta.label;
+  const lIcon = document.getElementById('loginThemeIcon');
+  if (lIcon) lIcon.textContent = meta.icon;
+  const lLbl = document.getElementById('loginThemeLabel');
+  if (lLbl) lLbl.textContent = meta.label;
   const themeBtn = document.getElementById('themeBtn');
   if (themeBtn) themeBtn.title = `Theme: ${meta.label} (Tap for next)`;
   if (activePageId === 'graphsPage') renderGraphsDashboard();
@@ -1973,6 +2043,11 @@ function applyTheme(themeName, save = true) {
   if (loginThemeBtn) loginThemeBtn.addEventListener('click', cycleNext);
   applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'dark', false);
 })();
+
+document.getElementById('headerProfileBtn')?.addEventListener('click', () => {
+  const strip = document.getElementById('neetCountdownStrip');
+  if (strip) strip.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
 
 // LIVE COUNTDOWN TO NEET 2027 (2 May 2027, 2:00 PM IST)
 (function initNeet2027Countdown() {

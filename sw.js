@@ -1,4 +1,4 @@
-const CACHE_NAME = 'h3lium-omr-theme-loader-v5';
+const CACHE_NAME = 'h3lium-omr-study-tools-v6';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon.svg', './hero-omr.svg'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {}));

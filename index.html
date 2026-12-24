@@ -1800,6 +1800,28 @@
     #graphsPage > .top-nav-bar .card-title { max-width:100%; }
   }
 
+
+/* H3LIUM update: blurred OMR hero, unified page headers and study tools */
+body.home-locked #homePage .home-hero-redesign,.shared-page-hero{background:#30251f!important;background-image:none!important;isolation:isolate;position:relative;overflow:hidden;}
+body.home-locked #homePage .home-hero-redesign::after,.shared-page-hero::after{content:"";position:absolute;inset:-5px;z-index:-2;background:url('./hero-omr.svg') center 44%/cover no-repeat;filter:blur(3px);transform:scale(1.04);}
+.shared-page-hero{min-height:clamp(176px,30vh,215px);margin:0 0 16px;padding:64px 20px 18px;border-radius:0 0 24px 24px;color:#fff;box-shadow:0 12px 28px rgba(0,0,0,.18);display:flex;align-items:flex-end;justify-content:space-between;gap:12px;}
+.shared-page-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--page-header-overlay,linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.35)));}
+.shared-hero-actions{position:absolute;top:12px;right:14px;display:flex;gap:9px;z-index:3;}.shared-hero-copy{position:relative;z-index:1;max-width:75%;}.shared-hero-copy .hero-kicker{display:inline-flex;margin-bottom:7px;}.shared-hero-copy h2{font-size:clamp(1.35rem,5vw,2rem);line-height:1.1;color:#fff;font-weight:900;margin-bottom:6px;}.shared-hero-copy p{font-size:.84rem;color:rgba(255,255,255,.88);line-height:1.4;}.shared-page-hero .home-icon-btn{width:42px;height:42px;font-size:1.1rem;}.shared-page-hero .home-icon-btn svg{width:19px;height:19px;}.shared-page-hero .analysis-clear-btn,.shared-page-hero .graph-pdf-btn{position:relative;z-index:2;align-self:flex-end;white-space:nowrap;}
+#analysisPage>.top-nav-bar,#graphsPage>.top-nav-bar{display:none!important;}#analysisPage .analysis-cards-list,#graphsPage #graphsContent,#graphsPage #graphsEmpty{margin-inline:16px;}#homePage .feature-arrow{display:none!important;}#homePage .home-tools-section{padding:12px 16px 2px!important;}#homePage .home-tools-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;}#homePage .home-tool{min-height:84px;padding:9px 3px;gap:6px;border-radius:16px;}#homePage .home-tool span{font-size:1.45rem;}#homePage .home-tool b{font-size:clamp(.58rem,2.2vw,.76rem);line-height:1.15;}#homePage .home-stat-card{cursor:default!important;pointer-events:none;}#homePage .home-stat-card strong{font-variant-numeric:tabular-nums;}
+#homePage .stat-average{background:#fff1e9;}#homePage .stat-recent{background:#edf4ff;}#homePage .stat-total{background:#eef8f0;}#homePage .stat-best{background:#fff8e8;}
+body[data-theme="royal"] #homePage .home-hero-redesign::before,body[data-theme="royal"] .shared-page-hero::before{background:linear-gradient(90deg,rgba(24,35,62,.78),rgba(24,35,62,.34));}body[data-theme="light"] .shared-page-hero::before{background:linear-gradient(90deg,rgba(31,41,55,.76),rgba(31,41,55,.38));}body[data-theme="vintage"] .shared-page-hero::before{background:linear-gradient(90deg,rgba(54,36,20,.8),rgba(54,36,20,.4));}body[data-theme="royal"] .shared-page-hero::before{background:linear-gradient(90deg,rgba(28,40,68,.82),rgba(28,40,68,.42));}
+.study-tool-page{padding-bottom:20px;}.study-tool-page .tool-page-card{margin:0 16px 14px;}.study-tool-page .tool-back-btn{margin:0 16px;}.study-tool-form{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:15px;}.study-tool-form input,.study-tool-form select{min-width:0;flex:1 1 150px;padding:12px;border-radius:12px;border:1px solid var(--card-border);background:var(--bg);color:var(--text);font:inherit;}.study-tool-form button{flex:0 0 auto;}.study-tool-item{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--card-border);border-radius:13px;background:rgba(127,127,127,.07);}.study-tool-item+.study-tool-item{margin-top:8px;}.study-tool-item .item-main{flex:1;min-width:0;overflow-wrap:anywhere;}.study-tool-item .item-meta{display:block;color:var(--muted);font-size:.76rem;margin-top:3px;}.study-tool-item.done .item-main{text-decoration:line-through;opacity:.55;}.study-tool-item input[type=checkbox]{width:18px;height:18px;accent-color:var(--success);}.study-tool-item button{border:0;background:transparent;color:var(--danger);font-size:1.1rem;padding:5px;cursor:pointer;}.study-tool-empty{text-align:center;color:var(--muted);padding:16px;border:1px dashed var(--card-border);border-radius:12px;}
+@media(max-width:390px){.shared-page-hero{min-height:165px;padding:60px 14px 14px;}.shared-hero-copy{max-width:100%;}.shared-page-hero .analysis-clear-btn,.shared-page-hero .graph-pdf-btn{font-size:.65rem;padding:6px 8px;}#homePage .home-tools-grid{gap:6px;}}
+
+
+.hero-corner-brand{position:absolute;top:19px;left:18px;z-index:2;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);color:#fff;font-size:.68rem;font-weight:850;letter-spacing:.11em;backdrop-filter:blur(10px);}
+.shared-page-hero{margin:-20px -16px 16px;}
+#homePage .home-feature-side .mini-feature:not(.graph-feature){background:#eaf1ff!important;border-color:#d4e1fa!important;color:#20304b!important;}
+#homePage .home-feature-side .graph-feature{background:#eaf6ef!important;border-color:#cfe8d8!important;color:#1d3b2b!important;}
+#homePage .home-feature-side .graph-feature .mini-icon{color:#367b55!important;}
+#homePage .home-feature-side .graph-feature .mini-sub{color:#587260!important;}
+#homePage .home-feature-side .graph-feature .live-graph-pill{background:#d5eddf;color:#286b45;}
+
 </style>
 </head>
 <body>
@@ -1913,6 +1935,7 @@
   <!-- ==================== HOME PAGE (DEFAULT) ==================== -->
   <div id="homePage" class="page">
     <section class="home-hero home-hero-redesign" aria-label="Welcome dashboard">
+      <div class="hero-corner-brand">🧬 H3LIUM</div>
       <div class="home-hero-actions">
         <button type="button" class="home-icon-btn" id="homeThemeBtn" aria-label="Change theme" title="Change theme"><span id="homeThemeIcon">🌑</span></button>
         <button type="button" class="home-icon-btn home-logout-btn" id="homeLogoutBtn" aria-label="Logout" title="Logout">
@@ -1922,7 +1945,7 @@
       <div class="home-hero-copy">
         <div class="hero-kicker">🩺 NEET UG Diagnostic Suite</div>
         <h2>Welcome, <span id="homeGreetingName">Sudhanshu Mishra</span></h2>
-        <p>Scan, evaluate and analyze OMR sheets instantly.</p>
+        <p>Mark the answers you attempted and check your NEET score.</p>
       </div>
     </section>
 
@@ -1945,8 +1968,7 @@
     <section class="home-feature-grid" aria-label="Main features">
       <button type="button" class="home-feature-card check-feature" id="startCheckOmrBtn">
         <span class="feature-art" aria-hidden="true"><svg viewBox="0 0 100 100"><rect x="24" y="17" width="50" height="66" rx="8"/><path d="M38 34h22M38 45h22M38 56h14M38 68h20"/><path d="M15 30v-9a6 6 0 0 1 6-6h9M85 70v9a6 6 0 0 1-6 6h-9"/></svg></span>
-        <span class="feature-title">Check Your<br>OMR</span><span class="feature-sub">Scan with camera or upload</span>
-        <span class="feature-arrow" aria-hidden="true">↗</span>
+        <span class="feature-title">Check Your<br>OMR</span><span class="feature-sub">Mark Your Answers &amp; Check Your Score</span>
       </button>
       <div class="home-feature-side">
         <button type="button" class="home-feature-card mini-feature" onclick="openAnalysisTab()"><span class="mini-icon">⌁</span><span class="mini-title">Analysis</span><span class="mini-sub">Detailed test insights</span></button>
@@ -1954,23 +1976,30 @@
       </div>
     </section>
 
+    <section class="home-tools-section" aria-label="Study tools"><div class="home-tools-grid">
+      <button type="button" class="home-tool" onclick="openStudyTool('todoPage')"><span>☑️</span><b>To-Do List</b></button>
+      <button type="button" class="home-tool" onclick="openStudyTool('weekPlannerPage')"><span>🗓️</span><b>Week Planner</b></button>
+      <button type="button" class="home-tool" onclick="openStudyTool('testSchedulePage')"><span>📅</span><b>Upcoming Tests</b></button>
+      <button type="button" class="home-tool" onclick="openStudyTool('dayPlannerPage')"><span>📋</span><b>Day Planner</b></button>
+    </div></section>
+
     <section class="home-stats-grid redesigned-stats" aria-label="Test statistics">
-      <button type="button" class="home-stat-card stat-average" onclick="openAnalysisTab()">
+      <div class="home-stat-card stat-average" aria-label="Average Marks">
         <span class="stat-heading"><span>◉</span> Average Marks</span>
         <strong id="homeAvgScore">—</strong><small>Average score out of 720</small>
-      </button>
-      <button type="button" class="home-stat-card stat-recent" onclick="openAnalysisTab()">
+      </div>
+      <div class="home-stat-card stat-recent" aria-label="Recently Checked">
         <span class="stat-heading"><span>▦</span> Recently Checked</span>
-        <strong id="homeRecentScore">— Marks</strong><small id="homeRecentTest">No test checked yet</small>
-      </button>
-      <button type="button" class="home-stat-card stat-total" onclick="openAnalysisTab()">
+        <strong id="homeRecentScore">— out of 720</strong><small id="homeRecentTest">No test checked yet</small>
+      </div>
+      <div class="home-stat-card stat-total" aria-label="Tests Checked">
         <span class="stat-heading"><span>▣</span> Tests Checked</span>
-        <strong><span id="homeTotalTests">0</span> Tests</strong><small>Total sheets scanned</small>
-      </button>
-      <button type="button" class="home-stat-card stat-best" onclick="openAnalysisTab()">
+        <strong><span id="homeTotalTests">0</span> Tests</strong><small>Answer sheets checked</small>
+      </div>
+      <div class="home-stat-card stat-best" aria-label="Best Score">
         <span class="stat-heading"><span>🏆</span> Best Score</span>
         <strong id="homeBestScore">—</strong><small>Highest score out of 720</small>
-      </button>
+      </div>
       <span class="legacy-home-stats" aria-hidden="true"><span id="homeLatestScore">—</span></span>
     </section>
 
@@ -2255,13 +2284,7 @@
 
   <!-- ==================== BOTTOM TAB 2: ANALYSIS (ALL CHECKED TESTS) ==================== -->
   <div id="analysisPage" class="page">
-    <div class="top-nav-bar no-print">
-      <div class="card-title" style="margin:0;">📋 All Checked Tests Report</div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-outline btn-sm" onclick="goHome()">🏠 Go to Home</button>
-        <button class="btn btn-danger btn-sm" id="clearDbBtn">Clear All</button>
-      </div>
-    </div>
+<section class="shared-page-hero" aria-label="Analysis header"><div class="hero-corner-brand">🧬 H3LIUM</div><div class="shared-hero-actions"><button type="button" class="home-icon-btn page-theme-btn" aria-label="Change theme">🌑</button><button type="button" class="home-icon-btn home-logout-btn page-logout-btn" aria-label="Logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div><div class="shared-hero-copy"><div class="hero-kicker">🩺 H3LIUM OMR CHECKER</div><h2>Analysis</h2><p>All checked tests and score reports</p></div><button class="btn btn-danger btn-sm analysis-clear-btn" id="clearDbBtn">Clear All</button></section>
     <div class="analysis-cards-list" id="analysisCardsList"></div>
     <div class="card" id="emptyAnalysisMsg" style="text-align:center; padding:34px 12px; color:var(--muted); display:none;">
       No tests checked yet. Go to <strong>Home</strong> and tap <strong>Check My OMR</strong>!
@@ -2270,13 +2293,7 @@
 
   <!-- ==================== BOTTOM TAB 3: GRAPHS PAGE ==================== -->
   <div id="graphsPage" class="page">
-    <div class="top-nav-bar no-print">
-      <div class="card-title" style="margin:0;">📈 Performance Graphs &amp; Insights</div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-outline btn-sm" onclick="goHome()">🏠 Go to Home</button>
-        <button class="btn btn-success btn-sm" onclick="window.print()">📄 Download as PDF</button>
-      </div>
-    </div>
+<section class="shared-page-hero" aria-label="Graphs header"><div class="hero-corner-brand">🧬 H3LIUM</div><div class="shared-hero-actions"><button type="button" class="home-icon-btn page-theme-btn" aria-label="Change theme">🌑</button><button type="button" class="home-icon-btn home-logout-btn page-logout-btn" aria-label="Logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div><div class="shared-hero-copy"><div class="hero-kicker">🩺 H3LIUM OMR CHECKER</div><h2>Graphs</h2><p>Performance trends and subject insights</p></div><button class="btn btn-success btn-sm graph-pdf-btn" onclick="window.print()">📄 PDF</button></section>
 
     <div id="graphsEmpty" class="card" style="text-align:center; padding:40px 20px; display:none;">
       <div style="font-size:2.4rem; margin-bottom:8px;">📊</div>
@@ -2323,6 +2340,12 @@
       </div>
     </div>
   </div>
+
+  <!-- Dedicated study tool pages -->
+  <section id="todoPage" class="page study-tool-page"><section class="shared-page-hero" aria-label="To-Do List header"><div class="hero-corner-brand">🧬 H3LIUM</div><div class="shared-hero-actions"><button type="button" class="home-icon-btn page-theme-btn" aria-label="Change theme">🌑</button><button type="button" class="home-icon-btn home-logout-btn page-logout-btn" aria-label="Logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div><div class="shared-hero-copy"><div class="hero-kicker">🩺 H3LIUM OMR CHECKER</div><h2>To-Do List</h2><p>Keep track of the tasks you want to finish.</p></div></section><div class="card tool-page-card"><form class="study-tool-form" data-tool-form="todo"><input name="task" required maxlength="120" placeholder="Add a task for today"><button class="tool-primary">Add Task</button></form><div id="todoList" class="tool-list"></div></div><button class="btn btn-outline tool-back-btn" onclick="goHome()">← Back to Home</button></section>
+  <section id="weekPlannerPage" class="page study-tool-page"><section class="shared-page-hero" aria-label="Week Wise Planner header"><div class="hero-corner-brand">🧬 H3LIUM</div><div class="shared-hero-actions"><button type="button" class="home-icon-btn page-theme-btn" aria-label="Change theme">🌑</button><button type="button" class="home-icon-btn home-logout-btn page-logout-btn" aria-label="Logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div><div class="shared-hero-copy"><div class="hero-kicker">🩺 H3LIUM OMR CHECKER</div><h2>Week Wise Planner</h2><p>Plan your study targets across the week.</p></div></section><div class="card tool-page-card"><form class="study-tool-form" data-tool-form="week"><select name="day" aria-label="Day of week"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select><input name="task" required maxlength="120" placeholder="Study task or weekly target"><button class="tool-primary">Add</button></form><div id="weekPlannerList" class="tool-list"></div></div><button class="btn btn-outline tool-back-btn" onclick="goHome()">← Back to Home</button></section>
+  <section id="testSchedulePage" class="page study-tool-page"><section class="shared-page-hero" aria-label="Upcoming Test Schedule header"><div class="hero-corner-brand">🧬 H3LIUM</div><div class="shared-hero-actions"><button type="button" class="home-icon-btn page-theme-btn" aria-label="Change theme">🌑</button><button type="button" class="home-icon-btn home-logout-btn page-logout-btn" aria-label="Logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div><div class="shared-hero-copy"><div class="hero-kicker">🩺 H3LIUM OMR CHECKER</div><h2>Upcoming Test Schedule</h2><p>Save your upcoming tests and their dates.</p></div></section><div class="card tool-page-card"><form class="study-tool-form" data-tool-form="tests"><input name="name" required maxlength="100" placeholder="Test name"><input name="date" type="date" required><button class="tool-primary">Add Test</button></form><div id="testScheduleList" class="tool-list"></div></div><button class="btn btn-outline tool-back-btn" onclick="goHome()">← Back to Home</button></section>
+  <section id="dayPlannerPage" class="page study-tool-page"><section class="shared-page-hero" aria-label="Day Wise Planner header"><div class="hero-corner-brand">🧬 H3LIUM</div><div class="shared-hero-actions"><button type="button" class="home-icon-btn page-theme-btn" aria-label="Change theme">🌑</button><button type="button" class="home-icon-btn home-logout-btn page-logout-btn" aria-label="Logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div><div class="shared-hero-copy"><div class="hero-kicker">🩺 H3LIUM OMR CHECKER</div><h2>Day Wise Planner</h2><p>Build a focused plan for each day.</p></div></section><div class="card tool-page-card"><form class="study-tool-form" data-tool-form="day"><input name="date" type="date" required><input name="time" type="time"><input name="task" required maxlength="120" placeholder="What will you study?"><button class="tool-primary">Add Plan</button></form><div id="dayPlannerList" class="tool-list"></div></div><button class="btn btn-outline tool-back-btn" onclick="goHome()">← Back to Home</button></section>
 
 </div>
 
@@ -2402,7 +2425,8 @@ const BACK_PARENT_MAP = {
   biologyPage: 'chemistryPage',
   resultsPage: 'homePage',
   analysisPage: 'homePage',
-  graphsPage: 'homePage'
+  graphsPage: 'homePage',
+  todoPage: 'homePage', weekPlannerPage: 'homePage', testSchedulePage: 'homePage', dayPlannerPage: 'homePage'
 };
 
 function showPage(pageId, pushHistory = true) {
@@ -2419,7 +2443,7 @@ function showPage(pageId, pushHistory = true) {
   const isHome = pageId === 'homePage';
   const hdr = document.getElementById('appHeader');
   const bnav = document.getElementById('bottomNav');
-  if (hdr) hdr.style.display = isHome ? 'none' : 'block';
+  if (hdr) hdr.style.display = (isHome || ['analysisPage','graphsPage','todoPage','weekPlannerPage','testSchedulePage','dayPlannerPage','loginPage'].includes(pageId)) ? 'none' : 'block';
   if (bnav) bnav.classList.toggle('show', pageId !== 'loginPage');
 
   document.body.classList.toggle('home-locked', pageId === 'homePage');
@@ -2477,6 +2501,17 @@ function openSubjectOmr(pageId) {
   updateOmrCounts();
   showPage(pageId);
 }
+
+// Dedicated local-first study tools, persisted in this browser.
+const STUDY_TOOLS_KEY='h3lium_study_tools_v1';
+function readStudyTools(){try{const d=JSON.parse(localStorage.getItem(STUDY_TOOLS_KEY)||'{}');return d&&typeof d==='object'?d:{};}catch(e){return {};}}
+function writeStudyTools(d){localStorage.setItem(STUDY_TOOLS_KEY,JSON.stringify(d));}
+function escapeStudyText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function openStudyTool(pageId){renderStudyToolPage(pageId);showPage(pageId);}
+function renderStudyToolPage(pageId){const cfg={todoPage:['todo','todoList'],weekPlannerPage:['week','weekPlannerList'],testSchedulePage:['tests','testScheduleList'],dayPlannerPage:['day','dayPlannerList']}[pageId];if(!cfg)return;const data=readStudyTools(),list=document.getElementById(cfg[1]),items=Array.isArray(data[cfg[0]])?data[cfg[0]]:[];if(!list)return;if(!items.length){list.innerHTML='<div class="study-tool-empty">Nothing added yet. Add your first item above.</div>';return;}list.innerHTML=items.map((it,i)=>{const meta=[it.day,it.date,it.time].filter(Boolean).join(' · '),title=it.task||it.name||'Study task';return `<div class="study-tool-item ${it.done?'done':''}">${cfg[0]!=='tests'?`<input type="checkbox" aria-label="Mark complete" data-tool-done="${cfg[0]}:${i}" ${it.done?'checked':''}>`:''}<div class="item-main"><strong>${escapeStudyText(title)}</strong>${meta?`<span class="item-meta">${escapeStudyText(meta)}</span>`:''}</div><button type="button" aria-label="Delete item" data-tool-delete="${cfg[0]}:${i}">✕</button></div>`;}).join('');}
+document.querySelectorAll('.study-tool-form').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();const kind=form.dataset.toolForm,fd=new FormData(form),data=readStudyTools(),key={todo:'todo',week:'week',tests:'tests',day:'day'}[kind],item={done:false};if(!key)return;for(const [k,v] of fd.entries())item[k]=String(v).trim();if(!item.task&&!item.name)return;data[key]=Array.isArray(data[key])?data[key]:[];data[key].unshift(item);writeStudyTools(data);form.reset();renderStudyToolPage(({todo:'todoPage',week:'weekPlannerPage',tests:'testSchedulePage',day:'dayPlannerPage'})[kind]);}));
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches('[data-tool-done]'))return;const [key,n]=t.dataset.toolDone.split(':'),d=readStudyTools(),i=Number(n);if(d[key]?.[i]){d[key][i].done=t.checked;writeStudyTools(d);renderStudyToolPage(activePageId);}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tool-delete]');if(!b)return;const [key,n]=b.dataset.toolDelete.split(':'),d=readStudyTools();if(Array.isArray(d[key])){d[key].splice(Number(n),1);writeStudyTools(d);renderStudyToolPage(activePageId);}});
 
 // LOGIN & LOGOUT (Single-User Gate: SUDHANSHU MISHRA / 210608)
 const AUTH_USER_NORM = 'SUDHANSHU MISHRA';
@@ -2544,6 +2579,7 @@ function performLogout() {
 document.getElementById('logoutBtn')?.addEventListener('click', performLogout);
 document.getElementById('headerLogoutBtn')?.addEventListener('click', performLogout);
 document.getElementById('homeLogoutBtn')?.addEventListener('click', () => { if (confirm('Are you sure you want to logout?')) performLogout(); });
+document.querySelectorAll('.page-logout-btn').forEach(b => b.addEventListener('click', () => { if (confirm('Are you sure you want to logout?')) performLogout(); }));
 
 function refreshHomeStats() {
   const db = loadDb();
@@ -2558,15 +2594,15 @@ function refreshHomeStats() {
     const scores = db.map(r => Number(r.totalScore) || 0);
     const latest = db[0];
     if (latestScoreEl) latestScoreEl.textContent = `${latest.totalScore}/720`;
-    if (avgEl) avgEl.textContent = (scores.reduce((a,b)=>a+b,0)/db.length).toFixed(1);
+    if (avgEl) avgEl.textContent = String(Number((scores.reduce((a,b)=>a+b,0)/db.length).toFixed(1)));
     if (bestEl) bestEl.textContent = `${Math.max(...scores)}/720`;
-    if (recentScoreEl) recentScoreEl.textContent = `${latest.totalScore} Marks`;
+    if (recentScoreEl) recentScoreEl.textContent = `${latest.totalScore} out of 720`;
     if (recentTestEl) recentTestEl.textContent = latest.testName || latest.institute || 'Latest checked test';
   } else {
     if (latestScoreEl) latestScoreEl.textContent = '—';
     if (avgEl) avgEl.textContent = '—';
     if (bestEl) bestEl.textContent = '—';
-    if (recentScoreEl) recentScoreEl.textContent = '— Marks';
+    if (recentScoreEl) recentScoreEl.textContent = '— out of 720';
     if (recentTestEl) recentTestEl.textContent = 'No test checked yet';
   }
 }
@@ -3290,6 +3326,7 @@ function applyTheme(themeName, save = true) {
   if (lLbl) lLbl.textContent = meta.label;
   const themeBtn = document.getElementById('themeBtn');
   if (themeBtn) themeBtn.title = `Theme: ${meta.label} (Tap for next)`;
+  document.querySelectorAll('.page-theme-btn').forEach(b => { b.textContent = meta.icon; });
   document.querySelectorAll('.drawer-theme-item').forEach(b => {
     b.classList.toggle('active', b.getAttribute('data-theme-choice') === t);
   });
@@ -3309,6 +3346,7 @@ function applyTheme(themeName, save = true) {
   };
   if (themeBtn) themeBtn.addEventListener('click', cycleNext);
   if (homeThemeBtn) homeThemeBtn.addEventListener('click', cycleNext);
+  document.querySelectorAll('.page-theme-btn').forEach(b => b.addEventListener('click', cycleNext));
   if (loginThemeBtn) loginThemeBtn.addEventListener('click', cycleNext);
   applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'dark', false);
 })();
@@ -3395,6 +3433,7 @@ window.addEventListener('popstate', (event) => {
     }
     showPage(targetPage, false);
     if (targetPage === 'graphsPage') renderGraphsDashboard();
+    if (['todoPage','weekPlannerPage','testSchedulePage','dayPlannerPage'].includes(targetPage)) renderStudyToolPage(targetPage);
   } else if (activePageId !== 'loginPage' && activePageId !== 'homePage') {
     const parent = BACK_PARENT_MAP[activePageId] || 'homePage';
     if (parent === 'homePage') refreshHomeStats();

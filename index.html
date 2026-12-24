@@ -1626,6 +1626,180 @@
     body.home-locked #homePage .neet-countdown-card { max-width:100%; }
   }
 
+
+  /* ===== v3 polish: smoother theme-matched loader and unified page headers ===== */
+  :root {
+    --loader-glow: color-mix(in srgb,var(--primary) 24%,transparent);
+    --loader-line: var(--primary);
+    --page-header-overlay: linear-gradient(110deg,rgba(12,18,30,.86),rgba(12,18,30,.48));
+  }
+  body[data-theme="light"] {
+    --loader-line:#bd745d;
+    --loader-glow:rgba(189,116,93,.20);
+    --page-header-overlay:linear-gradient(110deg,rgba(31,41,55,.78),rgba(31,41,55,.42));
+  }
+  body[data-theme="vintage"] {
+    --loader-line:#9b7046;
+    --loader-glow:rgba(155,112,70,.22);
+    --page-header-overlay:linear-gradient(110deg,rgba(54,36,20,.84),rgba(54,36,20,.48));
+  }
+  body[data-theme="royal"] {
+    --loader-line:#a8bce9;
+    --loader-glow:rgba(168,188,233,.22);
+    --page-header-overlay:linear-gradient(110deg,rgba(24,30,49,.86),rgba(24,30,49,.48));
+  }
+
+  /* Smooth fade instead of the abrupt display:none/display:flex flash. */
+  .med-loader-overlay {
+    display:flex !important;
+    visibility:hidden !important;
+    pointer-events:none !important;
+    opacity:0 !important;
+    z-index:90 !important;
+    background:color-mix(in srgb,var(--bg) 91%,transparent) !important;
+    color:var(--text) !important;
+    backdrop-filter:blur(18px) saturate(1.12) !important;
+    -webkit-backdrop-filter:blur(18px) saturate(1.12) !important;
+    transition:opacity .42s ease, visibility .42s ease !important;
+  }
+  .med-loader-overlay.show {
+    display:flex !important;
+    visibility:visible !important;
+    pointer-events:auto !important;
+    opacity:1 !important;
+  }
+  .ecg-box {
+    width:min(320px,84vw) !important;
+    height:104px !important;
+    margin-bottom:20px !important;
+    border:1px solid color-mix(in srgb,var(--loader-line) 42%,var(--card-border)) !important;
+    border-radius:22px !important;
+    background:linear-gradient(145deg,color-mix(in srgb,var(--loader-line) 11%,var(--card)),var(--card)) !important;
+    box-shadow:0 16px 42px var(--loader-glow),inset 0 1px 0 rgba(255,255,255,.12) !important;
+    animation:loaderCardIn .55s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes loaderCardIn {
+    from { transform:translateY(10px) scale(.97); opacity:0; }
+    to { transform:translateY(0) scale(1); opacity:1; }
+  }
+  .ecg-svg { width:min(270px,78vw) !important; height:76px !important; }
+  .ecg-line {
+    stroke:var(--loader-line) !important;
+    stroke-width:3.2 !important;
+    filter:drop-shadow(0 0 7px var(--loader-line)) !important;
+    animation:ecgPulse 2.2s ease-in-out infinite !important;
+  }
+  .med-badge {
+    color:var(--loader-line) !important;
+    font-size:.7rem !important;
+    letter-spacing:.16em !important;
+    margin-bottom:9px !important;
+  }
+  .med-title {
+    color:var(--text) !important;
+    font-size:clamp(1.18rem,4vw,1.42rem) !important;
+    letter-spacing:-.02em !important;
+    margin-bottom:7px !important;
+  }
+  .med-sub {
+    color:var(--muted) !important;
+    line-height:1.55 !important;
+    max-width:360px !important;
+    margin-bottom:20px !important;
+  }
+  .med-bar-wrap { max-width:320px !important; }
+  .med-bar-wrap .progress-bg {
+    height:8px !important;
+    background:color-mix(in srgb,var(--text) 10%,var(--card)) !important;
+    border:1px solid var(--card-border) !important;
+    border-radius:999px !important;
+  }
+  .med-bar-wrap .progress-fill {
+    background:linear-gradient(90deg,var(--loader-line),color-mix(in srgb,var(--loader-line) 48%,white)) !important;
+    box-shadow:0 0 12px var(--loader-glow) !important;
+    border-radius:999px !important;
+  }
+
+  /* Analysis and Graphs receive the same image-backed header language as Home. */
+  #analysisPage > .top-nav-bar,
+  #graphsPage > .top-nav-bar {
+    position:relative !important;
+    isolation:isolate !important;
+    overflow:hidden !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    gap:12px !important;
+    min-height:132px !important;
+    margin:0 0 18px !important;
+    padding:58px 20px 18px !important;
+    border:0 !important;
+    border-radius:0 0 22px 22px !important;
+    color:#fff !important;
+    background:#30251f url('./hero-omr.svg') center 44%/cover no-repeat !important;
+    box-shadow:0 12px 28px rgba(0,0,0,.16) !important;
+  }
+  #analysisPage > .top-nav-bar::before,
+  #graphsPage > .top-nav-bar::before {
+    content:"" !important;
+    position:absolute !important;
+    inset:0 !important;
+    z-index:-1 !important;
+    background:var(--page-header-overlay) !important;
+  }
+  #analysisPage > .top-nav-bar .card-title,
+  #graphsPage > .top-nav-bar .card-title {
+    color:#fff !important;
+    font-size:clamp(1.08rem,3vw,1.35rem) !important;
+    font-weight:850 !important;
+    line-height:1.2 !important;
+    letter-spacing:-.02em !important;
+    text-shadow:0 2px 12px rgba(0,0,0,.25) !important;
+  }
+  #analysisPage > .top-nav-bar .btn,
+  #graphsPage > .top-nav-bar .btn {
+    border-color:rgba(255,255,255,.42) !important;
+    box-shadow:0 4px 14px rgba(0,0,0,.14) !important;
+    backdrop-filter:blur(8px) !important;
+  }
+
+  /* Light theme: chart titles/descriptions and any inherited white labels must be readable. */
+  body[data-theme="light"] #graphsPage,
+  body[data-theme="light"] #analysisPage { color:#111827 !important; }
+  body[data-theme="light"] #graphsPage .chart-card h3,
+  body[data-theme="light"] #graphsPage .chart-card h2,
+  body[data-theme="light"] #graphsPage .chart-card p,
+  body[data-theme="light"] #graphsPage .chart-card .card-title,
+  body[data-theme="light"] #graphsPage .chart-card .stat-lbl,
+  body[data-theme="light"] #graphsPage .stat-lbl,
+  body[data-theme="light"] #graphsPage .card-title,
+  body[data-theme="light"] #graphsPage .muted,
+  body[data-theme="light"] #analysisPage .card-title,
+  body[data-theme="light"] #analysisPage .card-sub,
+  body[data-theme="light"] #analysisPage label,
+  body[data-theme="light"] #analysisPage small {
+    color:#111827 !important;
+  }
+  body[data-theme="light"] #graphsPage .stat-val { color:#1f2937 !important; }
+  body[data-theme="light"] #graphsPage .chart-card {
+    background:#fff !important;
+    border-color:#d7dee8 !important;
+  }
+  body[data-theme="light"] #graphsPage .chart-card h3 {
+    font-weight:800 !important;
+    line-height:1.35 !important;
+  }
+  @media(max-width:560px) {
+    #analysisPage > .top-nav-bar,
+    #graphsPage > .top-nav-bar {
+      min-height:122px !important;
+      align-items:flex-end !important;
+      padding:54px 14px 14px !important;
+    }
+    #analysisPage > .top-nav-bar .card-title,
+    #graphsPage > .top-nav-bar .card-title { max-width:100%; }
+  }
+
 </style>
 </head>
 <body>

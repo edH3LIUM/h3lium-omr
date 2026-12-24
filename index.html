@@ -309,7 +309,7 @@
     display: flex; align-items: center; justify-content: space-between;
     background: #0b1220; border: 1px solid var(--card-border); border-radius: 10px; padding: 9px 12px;
   }
-  .omr-qnum { font-size: 0.88rem; font-weight: 700; min-width: 38px; color: #e2e8f0; }
+  .omr-qnum { font-size: 0.88rem; font-weight: 800; min-width: 38px; color: var(--text); }
   .bubbles { display: flex; gap: 7px; }
   .bubble {
     width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid #64748b;
@@ -1427,6 +1427,105 @@
     body.home-locked #homePage .redesigned-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
   }
 
+
+  /* ===== Unified theme, floating navigation and NEET countdown refinements ===== */
+  :root { --home-accent:#e28a69; --home-accent-soft:rgba(226,138,105,.15); }
+  body[data-theme="light"] { --home-accent:#c66f52; --home-accent-soft:rgba(198,111,82,.13); }
+  body[data-theme="vintage"] { --home-accent:#a66c3f; --home-accent-soft:rgba(166,108,63,.14); }
+  body[data-theme="royal"] { --home-accent:#a78bfa; --home-accent-soft:rgba(167,139,250,.16); }
+
+  /* Identical floating pill navigation on Home, Analysis and Graphs. */
+  .bottom-nav, body.home-locked .bottom-nav {
+    position:fixed !important; left:50% !important; right:auto !important;
+    bottom:calc(16px + env(safe-area-inset-bottom,0px)) !important;
+    transform:translateX(-50%) !important; width:min(530px,calc(100% - 28px)) !important;
+    height:68px !important; padding:7px !important; gap:4px !important;
+    border:1px solid rgba(255,255,255,.10) !important; border-radius:999px !important;
+    background:rgba(24,25,30,.96) !important; box-shadow:0 12px 32px rgba(0,0,0,.24) !important;
+    backdrop-filter:blur(18px) !important; justify-content:space-between !important; z-index:100 !important;
+  }
+  .bottom-nav.show { display:flex !important; }
+  .bnav-btn, body.home-locked .bnav-btn {
+    max-width:none !important; flex:1 !important; flex-direction:row !important;
+    justify-content:center !important; gap:9px !important; border-radius:999px !important;
+    padding:8px 10px !important; color:#c2c5cc !important; font-size:.92rem !important; font-weight:700 !important;
+  }
+  .bnav-btn .ico { width:22px !important; height:22px !important; display:grid !important; place-items:center !important; }
+  .bnav-btn.active, body.home-locked .bnav-btn.active { color:#fff !important; background:var(--home-accent) !important; box-shadow:none !important; }
+  body:not(.home-locked) .container { padding-bottom:112px !important; }
+
+  /* Restore normal vertical scrolling on the dashboard. */
+  body.home-locked { height:auto !important; min-height:100dvh !important; overflow-x:hidden !important; overflow-y:auto !important; padding-bottom:0 !important; background:var(--bg) !important; color:var(--text) !important; }
+  body.home-locked .container { height:auto !important; min-height:100dvh !important; max-height:none !important; display:block !important; overflow:visible !important; padding:0 0 calc(108px + env(safe-area-inset-bottom,0px)) !important; }
+  body.home-locked #homePage { height:auto !important; min-height:0 !important; max-height:none !important; overflow:visible !important; padding-bottom:18px !important; }
+
+  /* Four theme-aware statistic cards and softer feature surfaces. */
+  body.home-locked #homePage .redesigned-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; padding:14px 16px 0; margin:0; }
+  body.home-locked #homePage .home-stat-card {
+    min-height:124px; background:var(--card) !important; color:var(--text) !important;
+    border:1px solid var(--card-border) !important; border-top:3px solid var(--home-accent) !important;
+    box-shadow:0 5px 16px rgba(0,0,0,.07) !important;
+  }
+  body.home-locked #homePage .stat-heading { background:var(--home-accent-soft) !important; color:var(--home-accent) !important; }
+  body.home-locked #homePage .home-stat-card strong { color:var(--text) !important; }
+  body.home-locked #homePage .home-stat-card small { color:var(--muted) !important; }
+  body.home-locked #homePage .check-feature {
+    background:linear-gradient(145deg,color-mix(in srgb,var(--home-accent) 86%,white),var(--home-accent)) !important;
+    box-shadow:0 8px 22px color-mix(in srgb,var(--home-accent) 20%,transparent) !important;
+  }
+  body.home-locked #homePage .mini-feature { background:var(--card) !important; color:var(--text) !important; border-color:var(--card-border) !important; }
+  body.home-locked #homePage .mini-icon { color:var(--home-accent) !important; }
+  body.home-locked #homePage .mini-sub { color:var(--muted) !important; }
+  body.home-locked #homePage .graph-feature .live-graph-pill { background:var(--home-accent-soft) !important; color:var(--home-accent) !important; }
+  body.home-locked #homePage .home-logout-btn { background:rgba(190,48,55,.92) !important; border-color:rgba(255,210,210,.55) !important; color:#fff !important; }
+
+  /* NEET 2027 countdown replaces the removed planner/tool area. */
+  .neet-countdown-card {
+    position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:center; gap:18px;
+    margin:18px 16px 8px; padding:20px; border:1px solid var(--card-border); border-radius:24px;
+    background:linear-gradient(135deg,var(--card),color-mix(in srgb,var(--home-accent) 9%,var(--card)));
+    color:var(--text); box-shadow:0 8px 24px rgba(0,0,0,.08);
+  }
+  .neet-clock-art { flex:0 0 112px; width:112px; height:112px; display:grid; place-items:center; color:var(--home-accent); opacity:.9; }
+  .neet-clock-art svg { width:100%; height:100%; overflow:visible; }
+  .clock-face { fill:var(--home-accent-soft); stroke:currentColor; stroke-width:3; }
+  .clock-tick { fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; opacity:.65; }
+  .clock-hand { fill:none; stroke:currentColor; stroke-width:4; stroke-linecap:round; transform-origin:60px 60px; }
+  .clock-hour { animation:clockHour 24s linear infinite; }
+  .clock-minute { animation:clockMinute 4s linear infinite; }
+  .clock-pin { fill:currentColor; }
+  @keyframes clockHour { to { transform:rotate(360deg); } }
+  @keyframes clockMinute { to { transform:rotate(360deg); } }
+  .neet-countdown-content { min-width:0; flex:1; }
+  .neet-countdown-eyebrow { color:var(--home-accent); font-size:.68rem; font-weight:850; letter-spacing:.13em; margin-bottom:5px; }
+  .neet-countdown-content h3 { font-size:clamp(1.15rem,3vw,1.45rem); font-weight:900; margin-bottom:4px; }
+  .neet-countdown-content p { color:var(--muted); font-size:.82rem; margin-bottom:12px; }
+  .neet-countdown-card .neet-cd-boxes { margin:0; gap:7px; }
+  .neet-countdown-card .neet-cd-unit { min-width:58px; padding:8px 7px; background:var(--bg); border:1px solid var(--card-border); border-radius:12px; }
+  .neet-countdown-card .neet-cd-num { color:var(--text); font-size:1.18rem; }
+  .neet-countdown-card .neet-cd-lbl { color:var(--muted); font-size:.59rem; }
+
+  /* Keep analysis, graph and OMR surfaces on the selected global theme. */
+  .omr-qnum { color:var(--text) !important; font-weight:800 !important; }
+  body:not(.home-locked) .card, body:not(.home-locked) .chart-card,
+  body:not(.home-locked) .stat-card, body:not(.home-locked) .omr-row,
+  body:not(.home-locked) .key-item { background:var(--card); color:var(--text); border-color:var(--card-border); }
+  body:not(.home-locked) .card-title, body:not(.home-locked) .card h2,
+  body:not(.home-locked) .card h3, body:not(.home-locked) .card label { color:var(--text); }
+  body:not(.home-locked) .card-sub, body:not(.home-locked) .muted { color:var(--muted); }
+  body:not(.home-locked) input, body:not(.home-locked) select, body:not(.home-locked) textarea { color:var(--text); border-color:var(--card-border); }
+  @media(max-width:560px) {
+    .neet-countdown-card { align-items:flex-start; gap:10px; padding:16px 13px; }
+    .neet-clock-art { flex-basis:66px; width:66px; height:66px; margin-top:7px; }
+    .neet-countdown-card .neet-cd-boxes { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+    .neet-countdown-card .neet-cd-unit { min-width:0; padding:7px 3px; }
+    .neet-countdown-card .neet-cd-num { font-size:1rem; }
+    .neet-countdown-card .neet-cd-lbl { font-size:.52rem; }
+  }
+  @media(max-width:380px) { .neet-countdown-card { gap:7px; padding:13px 10px; } .neet-clock-art { flex-basis:52px; width:52px; height:52px; } .neet-countdown-content h3 { font-size:1.02rem; } }
+  @media(min-width:700px) { body.home-locked #homePage .redesigned-stats { grid-template-columns:repeat(4,minmax(0,1fr)); } body.home-locked #homePage .home-feature-grid { grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); } .neet-countdown-card { margin-inline:22px; } }
+  @media(orientation:landscape) and (min-width:700px) { body.home-locked #homePage .redesigned-stats { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+
 </style>
 </head>
 <body>
@@ -1566,28 +1665,39 @@
     </section>
 
     <section class="home-stats-grid redesigned-stats" aria-label="Test statistics">
-      <button type="button" class="home-stat-card" onclick="openAnalysisTab()">
+      <button type="button" class="home-stat-card stat-average" onclick="openAnalysisTab()">
+        <span class="stat-heading"><span>◉</span> Average Marks</span>
+        <strong id="homeAvgScore">—</strong><small>Average score out of 720</small>
+      </button>
+      <button type="button" class="home-stat-card stat-recent" onclick="openAnalysisTab()">
         <span class="stat-heading"><span>▦</span> Recently Checked</span>
         <strong id="homeRecentScore">— Marks</strong><small id="homeRecentTest">No test checked yet</small>
       </button>
-      <button type="button" class="home-stat-card" onclick="openAnalysisTab()">
+      <button type="button" class="home-stat-card stat-total" onclick="openAnalysisTab()">
         <span class="stat-heading"><span>▣</span> Tests Checked</span>
         <strong><span id="homeTotalTests">0</span> Tests</strong><small>Total sheets scanned</small>
       </button>
-      <span class="legacy-home-stats" aria-hidden="true"><span id="homeLatestScore">—</span><span id="homeAvgScore">—</span><span id="homeBestScore">—</span></span>
+      <button type="button" class="home-stat-card stat-best" onclick="openAnalysisTab()">
+        <span class="stat-heading"><span>🏆</span> Best Score</span>
+        <strong id="homeBestScore">—</strong><small>Highest score out of 720</small>
+      </button>
+      <span class="legacy-home-stats" aria-hidden="true"><span id="homeLatestScore">—</span></span>
     </section>
 
-    <section class="home-tools-section" aria-label="Test tools and planners">
-      <h3>Test Tools &amp; Planners</h3>
-      <div class="home-tools-grid">
-        <button class="home-tool" type="button" data-home-tool="todo"><span>☷</span><b>To-Do<br>List</b></button>
-        <button class="home-tool" type="button" data-home-tool="pomodoro"><span>◴</span><b>Pomodoro<br>Timer</b></button>
-        <button class="home-tool" type="button" data-home-tool="day"><span>▦</span><b>Day Wise<br>Planner</b></button>
-        <button class="home-tool" type="button" data-home-tool="week"><span>▣</span><b>Week Wise<br>Planner</b></button>
-        <button class="home-tool" type="button" data-home-tool="schedule"><span>◷</span><b>Test<br>Schedule</b></button>
-        <button class="home-tool" type="button" data-home-tool="syllabus"><span>▤</span><b>Syllabus<br>Tracker</b></button>
-        <button class="home-tool" type="button" data-home-tool="backlog"><span>◫</span><b>Backlog</b></button>
-        <button class="home-tool" type="button" data-home-tool="weak"><span>◎</span><b>Weak<br>Areas</b></button>
+    <section class="neet-countdown-card" aria-label="NEET 2027 countdown">
+      <div class="neet-clock-art" aria-hidden="true"><svg viewBox="0 0 120 120">
+        <circle class="clock-face" cx="60" cy="60" r="46"/><path class="clock-tick" d="M60 20v7 M60 93v7 M20 60h7 M93 60h7"/>
+        <path class="clock-hand clock-hour" d="M60 60V35"/><path class="clock-hand clock-minute" d="M60 60L82 47"/><circle class="clock-pin" cx="60" cy="60" r="4"/>
+      </svg></div>
+      <div class="neet-countdown-content">
+        <div class="neet-countdown-eyebrow">YOUR NEXT BIG MILESTONE</div>
+        <h3>NEET 2027 Countdown</h3><p>2 May 2027 · 2:00 PM IST</p>
+        <div class="neet-cd-boxes" id="neetCdBoxes">
+          <div class="neet-cd-unit"><strong class="neet-cd-num" id="cdDays">---</strong><span class="neet-cd-lbl">Days</span></div>
+          <div class="neet-cd-unit"><strong class="neet-cd-num" id="cdHours">--</strong><span class="neet-cd-lbl">Hours</span></div>
+          <div class="neet-cd-unit"><strong class="neet-cd-num" id="cdMins">--</strong><span class="neet-cd-lbl">Minutes</span></div>
+          <div class="neet-cd-unit"><strong class="neet-cd-num" id="cdSecs">--</strong><span class="neet-cd-lbl">Seconds</span></div>
+        </div>
       </div>
     </section>
     <div class="card" id="cloudSyncCard" style="display:none; border-color:rgba(52,211,153,0.45);">
@@ -1942,14 +2052,6 @@
 </div>
 
 <!-- Home planner tools dialog -->
-<div class="home-tool-modal" id="homeToolModal" aria-hidden="true">
-  <div class="home-tool-backdrop" data-tool-close></div>
-  <section class="home-tool-dialog" role="dialog" aria-modal="true" aria-labelledby="homeToolTitle">
-    <div class="home-tool-dialog-head"><div><p class="tool-eyebrow">H3LIUM STUDY TOOLS</p><h3 id="homeToolTitle">Planner</h3></div><button type="button" class="home-tool-close" data-tool-close aria-label="Close">×</button></div>
-    <div id="homeToolBody"></div>
-  </section>
-</div>
-
 <!-- ==================== FIXED BOTTOM NAVIGATION (3 TABS) ==================== -->
 <nav class="bottom-nav" id="bottomNav" aria-label="Main navigation">
   <button class="bnav-btn active" id="bnavHome" onclick="goHome()"><span class="ico"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Home</span></button>
@@ -2937,8 +3039,8 @@ function applyTheme(themeName, save = true) {
 })();
 
 document.getElementById('headerProfileBtn')?.addEventListener('click', () => {
-  const strip = document.getElementById('neetCountdownStrip');
-  if (strip) strip.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  const countdown = document.querySelector('.neet-countdown-card');
+  if (countdown) countdown.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });
 
 // LIVE COUNTDOWN TO NEET 2027 (2 May 2027, 2:00 PM IST)
@@ -3183,55 +3285,6 @@ function openSideDrawer() {
 })();
 
 
-// ===== Functional Home tools (saved locally on this device) =====
-const HOME_TOOL_KEYS = { todo:'h3lium_tool_todo_v1', day:'h3lium_tool_day_v1', week:'h3lium_tool_week_v1', schedule:'h3lium_tool_schedule_v1', syllabus:'h3lium_tool_syllabus_v1', backlog:'h3lium_tool_backlog_v1' };
-let pomodoroInterval = null, pomodoroRemaining = 25 * 60, pomodoroRunning = false;
-function readHomeTool(key) { try { const v=JSON.parse(localStorage.getItem(key)||'[]'); return Array.isArray(v)?v:[]; } catch { return []; } }
-function writeHomeTool(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
-function escapeToolText(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-const HOME_TOOL_META = {todo:['To-Do List','Add tasks and tick them off as you finish.'],pomodoro:['Pomodoro Timer','Focus in short sessions with a break between them.'],day:['Day Wise Planner','Plan what you want to complete today.'],week:['Week Wise Planner','Keep your weekly study priorities in one place.'],schedule:['Test Schedule','Save upcoming mock tests and exam dates.'],syllabus:['Syllabus Tracker','Track chapters and topics as you complete them.'],backlog:['Backlog','Keep pending chapters and topics visible.'],weak:['Weak Areas','Review the subjects that need more practice based on checked OMR tests.']};
-function openHomeTool(tool) {
-  const modal=document.getElementById('homeToolModal'), title=document.getElementById('homeToolTitle'), body=document.getElementById('homeToolBody');
-  if(!modal||!title||!body||!HOME_TOOL_META[tool]) return;
-  title.textContent=HOME_TOOL_META[tool][0];
-  body.innerHTML=`<p class="card-sub">${HOME_TOOL_META[tool][1]}</p>`;
-  if(tool==='pomodoro') renderPomodoro(body);
-  else if(tool==='weak') renderWeakAreas(body);
-  else renderPlannerList(tool,body);
-  modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
-}
-function closeHomeTool() { const m=document.getElementById('homeToolModal'); if(m){m.classList.remove('open');m.setAttribute('aria-hidden','true');} }
-document.querySelectorAll('[data-home-tool]').forEach(btn=>btn.addEventListener('click',()=>openHomeTool(btn.dataset.homeTool)));
-document.querySelectorAll('[data-tool-close]').forEach(btn=>btn.addEventListener('click',closeHomeTool));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHomeTool();});
-function renderPlannerList(tool,body) {
-  const key=HOME_TOOL_KEYS[tool], items=readHomeTool(key);
-  const placeholder=tool==='schedule'?'Test name / exam':tool==='syllabus'?'Chapter or topic':tool==='backlog'?'Pending topic':tool==='day'?'Study task for today':tool==='week'?'Weekly study goal':'Add a task';
-  const dateField=['day','week','schedule'].includes(tool)?'<input type="date" id="toolDate">':'';
-  body.insertAdjacentHTML('beforeend',`<form class="tool-form" id="homeToolForm"><input id="toolEntry" maxlength="120" placeholder="${placeholder}" required>${dateField}<button class="tool-primary" type="submit">Add</button></form><div class="tool-list" id="homeToolList"></div>`);
-  const list=body.querySelector('#homeToolList');
-  const paint=()=>{const fresh=readHomeTool(key);list.innerHTML=fresh.length?fresh.map((it,i)=>`<div class="tool-list-item ${it.done?'done':''}"><input type="checkbox" data-done="${i}" ${it.done?'checked':''} aria-label="Mark complete"><span>${escapeToolText(it.text)}${it.date?` <small>· ${escapeToolText(it.date)}</small>`:''}${tool==='syllabus'&&it.done?' · Completed':''}</span><button class="tool-delete" data-delete="${i}" aria-label="Delete">×</button></div>`).join(''):'<div class="tool-empty">Nothing added yet. Add your first item above.</div>';};
-  body.querySelector('#homeToolForm').addEventListener('submit',e=>{e.preventDefault();const input=body.querySelector('#toolEntry');const text=input.value.trim();if(!text)return;const next=readHomeTool(key);next.unshift({text,date:body.querySelector('#toolDate')?.value||'',done:false});writeHomeTool(key,next);input.value='';paint();});
-  list.addEventListener('change',e=>{if(e.target.matches('[data-done]')){const arr=readHomeTool(key),i=Number(e.target.dataset.done);if(arr[i])arr[i].done=e.target.checked;writeHomeTool(key,arr);paint();}});
-  list.addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(!b)return;const arr=readHomeTool(key);arr.splice(Number(b.dataset.delete),1);writeHomeTool(key,arr);paint();});
-  paint();
-}
-function renderWeakAreas(body) {
-  const db=loadDb(); if(!db.length){body.insertAdjacentHTML('beforeend','<div class="tool-empty">Check at least one OMR test to see subject-wise weak areas.</div>');return;}
-  const sums={Physics:{c:0,i:0},Chemistry:{c:0,i:0},Biology:{c:0,i:0}};
-  db.forEach(r=>{const s=r.subStats||r.subjectStats||r.subjects||{};['Physics','Chemistry','Biology'].forEach(name=>{const x=s[name]||s[name.toLowerCase()]||{};sums[name].c+=Number(x.c??x.correct??0);sums[name].i+=Number(x.i??x.incorrect??0);});});
-  const rows=Object.entries(sums).map(([name,x])=>{const n=x.c+x.i,acc=n?Math.round(x.c/n*100):0;return {name,acc,n};}).filter(x=>x.n).sort((a,b)=>a.acc-b.acc);
-  body.insertAdjacentHTML('beforeend',rows.length?rows.map(x=>`<div class="tool-list-item" style="display:block"><div style="display:flex;justify-content:space-between;gap:12px"><b>${x.name}</b><strong>${x.acc}% accuracy</strong></div><div class="tool-progress"><i style="width:${x.acc}%"></i></div><small>${x.n} attempted answers · ${x.acc<60?'Needs focused revision':x.acc<80?'Practice recommended':'Looking strong'}</small></div>`).join(''):'<div class="tool-empty">Subject breakdown is not available in the saved records yet.</div>');
-}
-function renderPomodoro(body) {
-  body.insertAdjacentHTML('beforeend',`<div class="pomodoro-clock"><div class="pomodoro-time" id="pomodoroTime">25:00</div><p class="card-sub" id="pomodoroStatus">Ready for a focus session</p><div class="pomodoro-actions"><button type="button" class="tool-primary" id="pomodoroStart">Start</button><button type="button" class="btn btn-outline" id="pomodoroReset">Reset</button></div><div class="tool-form" style="justify-content:center"><label>Focus <select id="pomodoroLength"><option value="25">25 min</option><option value="45">45 min</option><option value="50">50 min</option></select></label></div></div>`);
-  const time=body.querySelector('#pomodoroTime'),status=body.querySelector('#pomodoroStatus'),start=body.querySelector('#pomodoroStart'),reset=body.querySelector('#pomodoroReset'),length=body.querySelector('#pomodoroLength');
-  const draw=()=>{time.textContent=`${String(Math.floor(pomodoroRemaining/60)).padStart(2,'0')}:${String(pomodoroRemaining%60).padStart(2,'0')}`;};draw();
-  start.textContent=pomodoroRunning?'Pause':'Start';
-  start.onclick=()=>{if(pomodoroRunning){clearInterval(pomodoroInterval);pomodoroRunning=false;status.textContent='Paused';start.textContent='Resume';return;}pomodoroRunning=true;status.textContent='Focus time — you’ve got this!';start.textContent='Pause';pomodoroInterval=setInterval(()=>{pomodoroRemaining--;draw();if(pomodoroRemaining<=0){clearInterval(pomodoroInterval);pomodoroRunning=false;status.textContent='Session complete! Take a short break.';start.textContent='Start';if('Notification'in window&&Notification.permission==='granted')new Notification('H3LIUM Pomodoro',{body:'Focus session complete. Take a short break.'});}},1000);};
-  reset.onclick=()=>{clearInterval(pomodoroInterval);pomodoroRunning=false;pomodoroRemaining=Number(length.value)*60;draw();status.textContent='Timer reset';start.textContent='Start';};
-  length.onchange=()=>{clearInterval(pomodoroInterval);pomodoroRunning=false;pomodoroRemaining=Number(length.value)*60;draw();status.textContent='Ready for a focus session';start.textContent='Start';};
-}
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

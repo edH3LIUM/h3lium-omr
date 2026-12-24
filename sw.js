@@ -1,4 +1,4 @@
-const CACHE_NAME = 'h3lium-omr-dna-v3';
+const CACHE_NAME = 'h3lium-omr-unified-dashboard-v4';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon.svg', './hero-omr.svg'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {}));
